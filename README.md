@@ -1,0 +1,38 @@
+# OFFGRID
+
+Decentralised, encrypted messaging for Android that works **with no internet, no mobile
+data, no Wi-Fi router and no server**. Phones talk directly over Bluetooth LE, Wi-Fi Direct
+and Wi-Fi Aware, and relay each other's encrypted messages hop by hop (A → B → C → D).
+Messages for people who are out of range are stored and delivered when a path appears.
+
+| | |
+|---|---|
+| Language / UI | Kotlin, Jetpack Compose (Material 3), MVVM, Clean Architecture |
+| Min / target SDK | Android 10 (API 29) / Android 15 (API 35) |
+| Radios | BLE advertising + L2CAP CoC · Wi-Fi Direct (TCP) · Wi-Fi Aware (NAN data path) |
+| Crypto | Ed25519, X25519, HKDF-SHA256, AES-256-GCM (BouncyCastle + platform JCA) |
+| Storage | Room on SQLCipher; keys wrapped by the Android Keystore |
+| Languages | English, Français, العربية (RTL) |
+| Cloud / Firebase | none |
+
+## Project layout
+
+```
+core/   Pure Kotlin: crypto, wire protocol, mesh router, file chunking. 27 JVM tests.
+app/    Android: radios, foreground service, encrypted DB, Compose UI (10 screens).
+docs/   ARCHITECTURE · BUILD (APK + install) · TESTING · LIMITATIONS
+```
+
+## Quick start
+
+```bash
+./gradlew :core:test            # protocol, crypto & multi-hop simulation tests (no phone needed)
+./gradlew :app:assembleDebug    # APK → app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Install on **at least two phones** (three or more to see relaying), open OFFGRID on each,
+grant the permissions, and they will find each other within ~10–30 s.
+
+See **docs/BUILD.md** for release signing, and **docs/TESTING.md** for the physical multi-device
+test plan. **docs/LIMITATIONS.md** lists what is not implemented yet and what was not verified.
