@@ -243,7 +243,7 @@ class NewGroupViewModel(private val c: AppContainer) : ViewModel() {
 }
 
 /** Combined counters for the home header. */
-class HomeViewModel(c: AppContainer) : ViewModel() {
+class HomeViewModel(private val c: AppContainer) : ViewModel() {
     val header = state(
         combine(c.mesh.neighbors, c.transports.nearbyCount, c.repository.activeSosCount()) { n, nearby, sos -> Triple(n.size, maxOf(nearby, n.size), sos) },
         Triple(0, 0, 0),

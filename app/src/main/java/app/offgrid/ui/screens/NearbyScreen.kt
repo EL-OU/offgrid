@@ -102,7 +102,7 @@ fun NearbyScreen(modifier: Modifier, onOpenChat: (String) -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(label, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        n.transports.joinToString(" + ") { transportLabel(it) } +
+                        n.transports.map { transportLabel(it) }.joinToString(" + ") +
                             (n.rttMs?.let { " · $it ms" } ?: "") + (n.rssi?.let { " · $it dBm" } ?: ""),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
