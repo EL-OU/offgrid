@@ -36,6 +36,7 @@
     <string name="campfire_join">انضم إلى النار</string>
     <string name="campfire_nobody">لا أحد حول النار بعد. عندما تقترب هواتف Echo Stone ستجتمع هنا.</string>
     <string name="campfire_office">نصيحة للمكتب: «استراحة قهوة؟» «نُقل الاجتماع إلى القاعة 2» — بلا واي فاي ولا Slack. استخدم المحادثات الخاصة أو المجموعات لأي شيء سري.</string>
+    <string name="campfire_public_short">عام · كل من بالقرب</string>
     <string name="campfire_title">نار المخيم</string>
     <string name="cancel">إلغاء</string>
     <string name="channel_calls">المكالمات</string>

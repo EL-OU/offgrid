@@ -99,7 +99,7 @@ class ScreenshotTour {
         tryStep("09") { back(); settle(); rule.onNodeWithTag("tab_CHATS").performClick().also { settle(1200) }; settle() }
         tryStep("10") { rule.onAllNodesWithText("Lina").onFirst().performClick().also { settle(1200) }; settle(2500); shot("08_private_chat") }
         tryStep("11") { rule.onNodeWithContentDescription("Stickers").performClick().also { settle(1200) }; shot("09_sticker_picker") }
-        tryStep("12") { back(); settle(); back(); settle() }
+        tryStep("12") { back(); settle(1500) }
         tryStep("13") { rule.onNodeWithTag("tab_NEARBY").performClick().also { settle(1200) }; shot("10_nearby") }
         tryStep("14") { rule.onNodeWithTag("tab_NETWORK").performClick().also { settle(1200) }; shot("11_network") }
         tryStep("15") { rule.onNodeWithTag("tab_SETTINGS").performClick().also { settle(1200) }; shot("12_settings") }

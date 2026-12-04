@@ -118,6 +118,8 @@ private fun ConversationRow(c: ConversationSummary, online: Boolean, onClick: ()
 @Composable
 private fun previewText(c: ConversationSummary): String = when (c.lastKind) {
     MessageKind.FILE -> "📎 " + (c.lastText ?: stringResource(R.string.attachment))
+    MessageKind.STICKER -> "🪨 " + (app.echostone.ui.art.StickerPack.get(c.lastText ?: "")?.let { stringResource(it.label) } ?: stringResource(R.string.stickers))
+    MessageKind.NUDGE -> "👋 " + stringResource(R.string.nudge)
     MessageKind.SYSTEM -> stringResource(if (c.lastText == "group_created") R.string.sys_group_created else R.string.sys_group_invited)
     else -> c.lastText ?: ""
 }

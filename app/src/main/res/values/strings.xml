@@ -37,6 +37,7 @@
     <string name="campfire_join">Join the fire</string>
     <string name="campfire_nobody">Nobody around the fire yet. When phones with Echo Stone come near, they\'ll gather here.</string>
     <string name="campfire_office">Office tip: \"Coffee run?\" \"Meeting moved to room 2\" — no Wi-Fi, no Slack, no problem. Use private chats or groups for anything confidential.</string>
+    <string name="campfire_public_short">Public · everyone nearby</string>
     <string name="campfire_title">The Campfire</string>
     <string name="cancel">Cancel</string>
     <string name="channel_calls">Calls</string>

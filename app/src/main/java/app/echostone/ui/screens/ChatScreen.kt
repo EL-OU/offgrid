@@ -146,6 +146,7 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
                             }
                             Text(
                                 when {
+                                    isCampfire -> stringResource(R.string.campfire_public_short)
                                     vm.isGroup -> stringResource(R.string.group_members, members)
                                     direct -> stringResource(R.string.presence_direct)
                                     hops != null -> stringResource(R.string.presence_hops, hops!!)

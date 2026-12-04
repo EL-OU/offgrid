@@ -36,6 +36,7 @@
     <string name="campfire_join">Rejoindre le feu</string>
     <string name="campfire_nobody">Personne autour du feu pour l’instant. Les téléphones Echo Stone proches se rassembleront ici.</string>
     <string name="campfire_office">Astuce bureau : « Pause café ? » « Réunion déplacée en salle 2 » — sans Wi-Fi ni Slack. Utilisez les discussions privées ou groupes pour le confidentiel.</string>
+    <string name="campfire_public_short">Public · tout le monde à proximité</string>
     <string name="campfire_title">Le Feu de camp</string>
     <string name="cancel">Annuler</string>
     <string name="channel_calls">Appels</string>
