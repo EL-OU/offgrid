@@ -39,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -208,6 +209,7 @@ private fun HomeScaffold(nav: NavHostController) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(
                         selected = tab == t, onClick = { tab = t },
+                        modifier = Modifier.testTag("tab_${t.name}"),
                         icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label)) },
                     )
                 }

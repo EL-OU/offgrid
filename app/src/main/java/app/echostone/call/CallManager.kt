@@ -144,6 +144,10 @@ class CallManager(
 
     fun switchCamera() = _state.update { it.copy(frontCamera = !it.frontCamera) }
 
+    /** Test hook: shows the call UI in a given state (used only by the screenshot tour). */
+    @androidx.annotation.VisibleForTesting
+    internal fun showForPreview(state: CallState) { _state.value = state }
+
     fun dismissEnded() { if (_state.value.phase == CallPhase.ENDED) reset() }
 
     // ------------------------------------------------------------------ media out

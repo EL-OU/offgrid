@@ -1,0 +1,173 @@
+package app.echostone
+
+import android.Manifest
+import android.graphics.Bitmap
+import android.os.Build
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import app.echostone.call.CallPhase
+import app.echostone.call.CallState
+import app.echostone.core.crypto.LocalIdentity
+import app.echostone.core.mesh.KnownNode
+import app.echostone.core.mesh.TransportKind
+import app.echostone.core.protocol.Campfire
+import app.echostone.data.ConversationIds
+import app.echostone.data.RoomIdentityDirectory
+import app.echostone.data.db.GroupEntity
+import app.echostone.data.db.GroupMemberEntity
+import app.echostone.data.db.MessageEntity
+import app.echostone.data.db.MessageKind
+import app.echostone.data.db.MessageStatus
+import app.echostone.data.db.SosEntity
+import app.echostone.ui.MainActivity
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * Walks through the real app on an emulator and saves a PNG of each screen.
+ * Conversations are DEMO data inserted by this test only — the app itself never invents users.
+ */
+@RunWith(AndroidJUnit4::class)
+class ScreenshotTour {
+    @get:Rule(order = 0)
+    val permissions: GrantPermissionRule = GrantPermissionRule.grant(*buildList {
+        add(Manifest.permission.RECORD_AUDIO); add(Manifest.permission.CAMERA); add(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 31) { add(Manifest.permission.BLUETOOTH_SCAN); add(Manifest.permission.BLUETOOTH_ADVERTISE); add(Manifest.permission.BLUETOOTH_CONNECT) }
+        if (Build.VERSION.SDK_INT >= 33) { add(Manifest.permission.NEARBY_WIFI_DEVICES); add(Manifest.permission.POST_NOTIFICATIONS) }
+    }.toTypedArray())
+
+    @get:Rule(order = 1)
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    private val outDir: File by lazy {
+        File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "screens").apply { mkdirs() }
+    }
+    private val container get() = (InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as EchoStoneApp).container
+
+    private fun settle(ms: Long = 1500) {
+        var t = 0L
+        while (t < ms) { rule.mainClock.advanceTimeBy(100); Thread.sleep(50); t += 100 }
+    }
+
+    private fun shot(name: String) {
+        settle()
+        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        File(outDir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun tryStep(name: String, block: () -> Unit) {
+        try { block() } catch (e: Throwable) { File(outDir, "$name-FAILED.txt").writeText(e.stackTraceToString()) }
+    }
+
+    @Test
+    fun tour() {
+        rule.mainClock.autoAdvance = false // animations (stars, fire) never stop; drive the clock by hand
+        settle(2500)
+        tryStep("01") { shot("01_welcome_campfire") }
+        tryStep("02") { rule.onNodeWithText("CONTINUE").performClick(); shot("02_welcome_echo") }
+        tryStep("03") { rule.onNodeWithText("CONTINUE").performClick(); shot("03_welcome_fun") }
+        tryStep("04") { rule.onNodeWithText("CONTINUE").performClick(); rule.onNodeWithText("Later").performClick(); settle() }
+        tryStep("05") {
+            rule.onNode(hasSetTextAction()).performTextInput("Sam")
+            shot("04_create_profile")
+            rule.onNodeWithText("Start").performClick()
+        }
+        settle(4000)
+        seedDemo()
+        settle(3000)
+        tryStep("06") { shot("05_chats") }
+        tryStep("07") { rule.onNodeWithTag("tab_CAMPFIRE").performClick(); shot("06_campfire_tab") }
+        tryStep("08") { rule.onNodeWithText("Join the fire").performClick(); settle(2500); shot("07_campfire_chat") }
+        tryStep("09") { Espresso.pressBack(); settle(); rule.onNodeWithTag("tab_CHATS").performClick(); settle() }
+        tryStep("10") { rule.onAllNodesWithText("Lina").onFirst().performClick(); settle(2500); shot("08_private_chat") }
+        tryStep("11") { rule.onNodeWithContentDescription("Stickers").performClick(); shot("09_sticker_picker") }
+        tryStep("12") { Espresso.pressBack(); settle(); Espresso.pressBack(); settle() }
+        tryStep("13") { rule.onNodeWithTag("tab_NEARBY").performClick(); shot("10_nearby") }
+        tryStep("14") { rule.onNodeWithTag("tab_NETWORK").performClick(); shot("11_network") }
+        tryStep("15") { rule.onNodeWithTag("tab_SETTINGS").performClick(); shot("12_settings") }
+        tryStep("16") { rule.onNodeWithText("SOS").performClick(); settle(2000); shot("13_emergency_sos") }
+        tryStep("17") { Espresso.pressBack(); settle() }
+        tryStep("18") {
+            container.calls.showForPreview(
+                CallState(CallPhase.INCOMING, demoIds["Lina"]!!.nodeId, "Lina", "00".repeat(16), videoCall = true, cameraOn = false,
+                    transport = TransportKind.WIFI_DIRECT),
+            )
+            settle(2500); shot("14_incoming_video_call")
+            container.calls.showForPreview(
+                CallState(CallPhase.ACTIVE, demoIds["Lina"]!!.nodeId, "Lina", "00".repeat(16), videoCall = false, cameraOn = false,
+                    startedAt = System.currentTimeMillis() - 83_000, transport = TransportKind.BLE),
+            )
+            settle(2000); shot("15_voice_call")
+        }
+    }
+
+    private val demoIds = linkedMapOf<String, LocalIdentity>()
+
+    private fun seedDemo() = runBlocking {
+        val db = container.db
+        val dir = RoomIdentityDirectory(db.contacts())
+        val now = System.currentTimeMillis()
+        for (name in listOf("Lina", "Yassine", "Nora", "Omar")) {
+            val id = LocalIdentity.generate()
+            demoIds[name] = id
+            dir.upsert(KnownNode(id.public, name, now, hops = 1))
+            db.contacts().accept(id.nodeId.hex)
+        }
+        db.contacts().setVerified(demoIds["Lina"]!!.nodeId.hex, true)
+        val me = container.identity.nodeId.hex
+        val lina = demoIds["Lina"]!!.nodeId
+        val dm = ConversationIds.direct(lina)
+        var t = now - 40 * 60_000
+        fun msg(cid: String, from: String, out: Boolean, kind: Int, text: String?, hops: Int = 1, status: Int = if (out) MessageStatus.DELIVERED else MessageStatus.RECEIVED) =
+            MessageEntity("demo-${t}-${(0..99999).random()}", cid, from, out, kind, text, null, status, t.also { t += 3 * 60_000 }, hops, read = true)
+        listOf(
+            msg(dm, lina.hex, false, MessageKind.TEXT, "Reached the ridge! Zero signal up here 😅"),
+            msg(dm, me, true, MessageKind.TEXT, "Same at camp. Echo Stone works though!"),
+            msg(dm, lina.hex, false, MessageKind.STICKER, "pebble_echo"),
+            msg(dm, me, true, MessageKind.TEXT, "Fire is going, come down when you can"),
+            msg(dm, me, true, MessageKind.STICKER, "pebble_campfire"),
+            msg(dm, lina.hex, false, MessageKind.TEXT, "On my way, 20 min", hops = 3),
+            msg(dm, lina.hex, false, MessageKind.STICKER, "pebble_otw", hops = 3),
+            msg(dm, lina.hex, false, MessageKind.NUDGE, null, hops = 3),
+            msg(dm, me, true, MessageKind.TEXT, "See you 🔥", status = MessageStatus.SENT),
+        ).forEach { db.messages().insert(it) }
+
+        val fire = ConversationIds.group(Campfire.GROUP_ID)
+        t = now - 25 * 60_000
+        listOf(
+            msg(fire, demoIds["Yassine"]!!.nodeId.hex, false, MessageKind.TEXT, "Who has the spare headlamp?"),
+            msg(fire, demoIds["Nora"]!!.nodeId.hex, false, MessageKind.STICKER, "pebble_wave"),
+            msg(fire, demoIds["Nora"]!!.nodeId.hex, false, MessageKind.TEXT, "Me — at the blue tent", hops = 2),
+            msg(fire, me, true, MessageKind.TEXT, "Dinner in 10! 🍲", status = MessageStatus.SENT),
+            msg(fire, demoIds["Omar"]!!.nodeId.hex, false, MessageKind.STICKER, "pebble_love", hops = 2),
+            msg(fire, demoIds["Yassine"]!!.nodeId.hex, false, MessageKind.STICKER, "pebble_coffee"),
+        ).forEach { db.messages().insert(it) }
+
+        val crew = app.echostone.core.crypto.NodeId.of(ByteArray(16) { 7 })
+        db.groups().upsert(GroupEntity(crew.hex, "Basecamp crew", ByteArray(32), me, now))
+        db.groups().addMembers((demoIds.values.map { it.nodeId.hex } + me).map { GroupMemberEntity(crew.hex, it) })
+        t = now - 90 * 60_000
+        db.messages().insert(msg(ConversationIds.group(crew), demoIds["Omar"]!!.nodeId.hex, false, MessageKind.TEXT, "Trail starts at 7am sharp"))
+        t = now - 150 * 60_000
+        db.messages().insert(msg(ConversationIds.direct(demoIds["Yassine"]!!.nodeId), demoIds["Yassine"]!!.nodeId.hex, false, MessageKind.STICKER, "pebble_meeting"))
+        db.sos().insert(SosEntity("demo-sos", demoIds["Nora"]!!.nodeId.hex, "Nora", "Twisted ankle near the waterfall, need help",
+            35.0123, -5.3712, 8f, 41, now - 6 * 60_000, 3, outgoing = false))
+    }
+}
