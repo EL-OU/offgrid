@@ -72,5 +72,8 @@ private val AppShapes = Shapes(
 /** Echo Stone is always "night in the cave" — one dark theme, by design. */
 @Composable
 fun EchoTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = Colors, typography = AppTypography, shapes = AppShapes, content = content)
+    MaterialTheme(colorScheme = Colors, typography = AppTypography, shapes = AppShapes) {
+        // Default text colour for screens drawn straight on the night sky (no Surface behind them).
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides Moonlight, content = content)
+    }
 }

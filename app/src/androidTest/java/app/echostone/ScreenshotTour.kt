@@ -82,28 +82,28 @@ class ScreenshotTour {
         rule.mainClock.autoAdvance = false // animations (stars, fire) never stop; drive the clock by hand
         settle(2500)
         tryStep("01") { shot("01_welcome_campfire") }
-        tryStep("02") { rule.onNodeWithText("CONTINUE").performClick(); shot("02_welcome_echo") }
-        tryStep("03") { rule.onNodeWithText("CONTINUE").performClick(); shot("03_welcome_fun") }
-        tryStep("04") { rule.onNodeWithText("CONTINUE").performClick(); rule.onNodeWithText("Later").performClick(); settle() }
+        tryStep("02") { rule.onNodeWithText("CONTINUE").performClick().also { settle(1200) }; shot("02_welcome_echo") }
+        tryStep("03") { rule.onNodeWithText("CONTINUE").performClick().also { settle(1200) }; shot("03_welcome_fun") }
+        tryStep("04") { rule.onNodeWithText("CONTINUE").performClick().also { settle(1200) }; rule.onNodeWithText("Later").performClick().also { settle(1200) }; settle() }
         tryStep("05") {
-            rule.onNode(hasSetTextAction()).performTextInput("Sam")
+            rule.onNode(hasSetTextAction()).performTextInput("Sam").also { settle(800) }
             shot("04_create_profile")
-            rule.onNodeWithText("Start").performClick()
+            rule.onNodeWithText("Start").performClick().also { settle(1200) }
         }
         settle(4000)
         seedDemo()
         settle(3000)
         tryStep("06") { shot("05_chats") }
-        tryStep("07") { rule.onNodeWithTag("tab_CAMPFIRE").performClick(); shot("06_campfire_tab") }
-        tryStep("08") { rule.onNodeWithText("Join the fire").performClick(); settle(2500); shot("07_campfire_chat") }
-        tryStep("09") { back(); settle(); rule.onNodeWithTag("tab_CHATS").performClick(); settle() }
-        tryStep("10") { rule.onAllNodesWithText("Lina").onFirst().performClick(); settle(2500); shot("08_private_chat") }
-        tryStep("11") { rule.onNodeWithContentDescription("Stickers").performClick(); shot("09_sticker_picker") }
+        tryStep("07") { rule.onNodeWithTag("tab_CAMPFIRE").performClick().also { settle(1200) }; shot("06_campfire_tab") }
+        tryStep("08") { rule.onNodeWithText("Join the fire").performClick().also { settle(1200) }; settle(2500); shot("07_campfire_chat") }
+        tryStep("09") { back(); settle(); rule.onNodeWithTag("tab_CHATS").performClick().also { settle(1200) }; settle() }
+        tryStep("10") { rule.onAllNodesWithText("Lina").onFirst().performClick().also { settle(1200) }; settle(2500); shot("08_private_chat") }
+        tryStep("11") { rule.onNodeWithContentDescription("Stickers").performClick().also { settle(1200) }; shot("09_sticker_picker") }
         tryStep("12") { back(); settle(); back(); settle() }
-        tryStep("13") { rule.onNodeWithTag("tab_NEARBY").performClick(); shot("10_nearby") }
-        tryStep("14") { rule.onNodeWithTag("tab_NETWORK").performClick(); shot("11_network") }
-        tryStep("15") { rule.onNodeWithTag("tab_SETTINGS").performClick(); shot("12_settings") }
-        tryStep("16") { rule.onNodeWithText("SOS").performClick(); settle(2000); shot("13_emergency_sos") }
+        tryStep("13") { rule.onNodeWithTag("tab_NEARBY").performClick().also { settle(1200) }; shot("10_nearby") }
+        tryStep("14") { rule.onNodeWithTag("tab_NETWORK").performClick().also { settle(1200) }; shot("11_network") }
+        tryStep("15") { rule.onNodeWithTag("tab_SETTINGS").performClick().also { settle(1200) }; shot("12_settings") }
+        tryStep("16") { rule.onNodeWithText("SOS").performClick().also { settle(1200) }; settle(2000); shot("13_emergency_sos") }
         tryStep("17") { back(); settle() }
         tryStep("18") {
             container.calls.showForPreview(
