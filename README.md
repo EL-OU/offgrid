@@ -1,4 +1,14 @@
-# OFFGRID
+# Echo Stone
+
+*Your crew, no signal needed.* Echo Stone keeps small teams talking where there is no network —
+campers and hikers in the hills, coworkers on an office floor without Wi-Fi, staff at a festival.
+Like a voice echoing through a cave, messages bounce stone to stone (phone to phone).
+
+**Features:** encrypted 1:1 and group chat · public **Campfire** channel for everyone nearby ·
+1-to-1 **video & voice calls** between phones in range · hold-to-talk **walkie-talkie** ·
+**Pebble** sticker pack (14 original stickers) · **nudges** · photos, video, files with resume ·
+**SOS** with GPS · mesh map · English / Français / العربية.
+
 
 Decentralised, encrypted messaging for Android that works **with no internet, no mobile
 data, no Wi-Fi router and no server**. Phones talk directly over Bluetooth LE, Wi-Fi Direct
