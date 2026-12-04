@@ -36,6 +36,9 @@ class Notifier(private val context: Context) {
                 setBypassDnd(true)
             },
         )
+        sys.createNotificationChannel(
+            NotificationChannel(CH_CALLS, context.getString(R.string.channel_calls), NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) },
+        )
         sys.createNotificationChannel(NotificationChannel(CH_REQUESTS, context.getString(R.string.channel_requests), NotificationManager.IMPORTANCE_HIGH))
     }
 
@@ -106,7 +109,27 @@ class Notifier(private val context: Context) {
         runCatching { nm.notify(ID_REQUEST, n) }
     }
 
+    fun showIncomingCall(name: String, video: Boolean) {
+        if (!canPost()) return
+        val open = openApp("call", 9)
+        val n = NotificationCompat.Builder(context, CH_CALLS)
+            .setSmallIcon(R.drawable.ic_stat_mesh)
+            .setContentTitle(context.getString(if (video) R.string.incoming_video_call else R.string.incoming_voice_call))
+            .setContentText(name)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_CALL)
+            .setOngoing(true)
+            .setContentIntent(open)
+            .setFullScreenIntent(open, true)
+            .build()
+        runCatching { nm.notify(ID_CALL, n) }
+    }
+
+    fun cancelIncomingCall() = nm.cancel(ID_CALL)
+
     companion object {
+        const val CH_CALLS = "calls"
+        const val ID_CALL = 1003
         const val CH_SERVICE = "mesh_service"
         const val CH_MESSAGES = "messages"
         const val CH_SOS = "sos_alerts"

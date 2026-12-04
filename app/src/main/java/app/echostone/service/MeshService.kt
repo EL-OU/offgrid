@@ -36,6 +36,18 @@ class MeshService : LifecycleService() {
             combine(container.transports.nearbyCount, container.mesh.neighbors) { nearby, n -> nearby to n.size }
                 .collect { (nearby, connected) -> container.notifier.updateService(maxOf(nearby, connected), connected) }
         }
+        // During a call, also declare microphone/camera use so audio keeps flowing if the screen turns off.
+        lifecycleScope.launch {
+            container.calls.state.collect { s ->
+                if (Build.VERSION.SDK_INT < 30) return@collect
+                var t = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+                if (s.phase == app.echostone.call.CallPhase.ACTIVE) {
+                    if (Permissions.granted(this@MeshService, android.Manifest.permission.RECORD_AUDIO)) t = t or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                    if (s.cameraOn && Permissions.granted(this@MeshService, android.Manifest.permission.CAMERA)) t = t or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
+                }
+                runCatching { ServiceCompat.startForeground(this@MeshService, Notifier.ID_SERVICE, container.notifier.serviceNotification(0, container.mesh.neighbors.value.size), t) }
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

@@ -16,7 +16,7 @@ android {
         minSdk = 29          // Android 10: BLE L2CAP CoC + Wi-Fi Aware data path APIs
         targetSdk = 35
         versionCode = 1
-        versionName = "0.9.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -93,6 +93,9 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.sqlcipher)
     implementation(libs.androidx.sqlite.ktx)
+    implementation(libs.camerax.core)
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.lifecycle)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)

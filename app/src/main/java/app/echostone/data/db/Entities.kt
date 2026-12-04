@@ -36,6 +36,8 @@ object MessageKind {
     const val TEXT = 0
     const val FILE = 1
     const val SYSTEM = 2
+    const val STICKER = 3   // text = sticker id
+    const val NUDGE = 4
 }
 
 @Entity(

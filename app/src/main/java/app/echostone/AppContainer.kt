@@ -70,6 +70,7 @@ class AppContainer(val app: Application) {
     }
 
     val repository: ChatRepository by lazy { ChatRepository(app, db, mesh, identity, settings, notifier, scope) }
+    val calls: app.echostone.call.CallManager by lazy { app.echostone.call.CallManager(app, mesh, db, notifier, scope) }
     val transports: TransportManager by lazy { TransportManager(app, mesh, settings, scope) }
 
     @Volatile var meshStarted = false
@@ -89,6 +90,7 @@ class AppContainer(val app: Application) {
         meshStarted = true
         applyProfile()
         repository.start()
+        calls.start()
         mesh.start()
         transports.start()
         scope.launch { settings.settings.collect { applyProfile(); transports.applySettings() } }

@@ -9,6 +9,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.EmojiEmotions
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.ui.input.pointer.pointerInput
+import app.echostone.ui.art.Sticker
+import app.echostone.ui.art.StickerPack
+import app.echostone.ui.theme.Ember
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -102,7 +115,6 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
     val direct by vm.directlyConnected.collectAsStateWithLifecycle()
     val hops by vm.reachableHops.collectAsStateWithLifecycle()
     val members by vm.memberCount.collectAsStateWithLifecycle()
-    val recording by vm.recording.collectAsStateWithLifecycle()
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
 
@@ -111,7 +123,10 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
     LaunchedEffect(Unit) { vm.toast.collect { Toast.makeText(context, it, Toast.LENGTH_LONG).show() } }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.sendFile(it) } }
-    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) vm.startRecording() }
+    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val talking by vm.talking.collectAsStateWithLifecycle()
+    var showStickers by rememberSaveable { mutableStateOf(false) }
+    val isCampfire = conversationId == "g:" + app.echostone.core.protocol.Campfire.GROUP_ID.hex
 
     Scaffold(
         topBar = {
@@ -142,6 +157,13 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
                         }
                     }
                 },
+                actions = {
+                    if (!vm.isGroup) {
+                        IconButton(onClick = { vm.call(false) }, enabled = direct) { Icon(Icons.Filled.Call, stringResource(R.string.voice_call)) }
+                        IconButton(onClick = { vm.call(true) }, enabled = direct) { Icon(Icons.Filled.Videocam, stringResource(R.string.video_call)) }
+                    }
+                    IconButton(onClick = { vm.nudge() }) { Icon(Icons.Filled.Vibration, stringResource(R.string.nudge)) }
+                },
             )
         },
     ) { padding ->
@@ -162,31 +184,67 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
                     MessageBubble(m, transfers[m.transferId], if (vm.isGroup && !m.outgoing) names[m.senderNodeId] ?: "#${m.senderNodeId.take(8)}" else null)
                 }
             }
+            if (talking) {
+                Surface(color = Ember, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.ptt_talking), color = androidx.compose.ui.graphics.Color(0xFF1A1236),
+                        style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(12.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+            if (showStickers) StickerPicker(onPick = { vm.sendSticker(it); showStickers = false })
             Text(
-                stringResource(R.string.e2e_footer), style = MaterialTheme.typography.labelSmall,
+                stringResource(if (isCampfire) R.string.campfire_footer else R.string.e2e_footer), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally).padding(4.dp),
             )
             Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (recording) {
-                    IconButton(onClick = { vm.stopRecording(false) }) { Icon(Icons.Filled.Close, stringResource(R.string.cancel), tint = Emergency) }
-                    Text(stringResource(R.string.recording), color = Emergency, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { vm.stopRecording(true) }) { Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), tint = MaterialTheme.colorScheme.primary) }
-                } else {
-                    IconButton(onClick = { picker.launch(arrayOf("*/*")) }) { Icon(Icons.Filled.AttachFile, stringResource(R.string.attach)) }
-                    OutlinedTextField(
-                        value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp, max = 140.dp),
-                        placeholder = { Text(stringResource(R.string.message_hint)) }, shape = RoundedCornerShape(24.dp),
-                    )
-                    if (input.isBlank()) {
-                        IconButton(onClick = {
-                            if (app.echostone.transport.Permissions.granted(context, android.Manifest.permission.RECORD_AUDIO)) vm.startRecording()
-                            else micPermission.launch(android.Manifest.permission.RECORD_AUDIO)
-                        }) { Icon(Icons.Filled.Mic, stringResource(R.string.voice_message)) }
-                    } else {
-                        IconButton(onClick = { vm.sendText(input); input = "" }) {
-                            Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), tint = MaterialTheme.colorScheme.primary)
-                        }
+                IconButton(onClick = { showStickers = !showStickers }) {
+                    Icon(Icons.Filled.EmojiEmotions, stringResource(R.string.stickers), tint = if (showStickers) Ember else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                IconButton(onClick = { picker.launch(arrayOf("*/*")) }) { Icon(Icons.Filled.AttachFile, stringResource(R.string.attach)) }
+                OutlinedTextField(
+                    value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp, max = 140.dp),
+                    placeholder = { Text(stringResource(R.string.message_hint)) }, shape = RoundedCornerShape(24.dp),
+                )
+                if (input.isBlank()) {
+                    // Walkie-talkie: press and hold to talk, release to send
+                    val hasMic = app.echostone.transport.Permissions.granted(context, android.Manifest.permission.RECORD_AUDIO)
+                    Box(
+                        Modifier.padding(start = 6.dp).size(48.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (talking) Ember else MaterialTheme.colorScheme.surfaceContainerHighest)
+                            .pointerInput(hasMic) {
+                                detectTapGestures(onPress = {
+                                    if (!hasMic) { micPermission.launch(android.Manifest.permission.RECORD_AUDIO); return@detectTapGestures }
+                                    vm.startTalking()
+                                    val released = tryAwaitRelease()
+                                    vm.stopTalking(send = released)
+                                })
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Filled.Mic, stringResource(R.string.ptt_hold),
+                            tint = if (talking) androidx.compose.ui.graphics.Color(0xFF1A1236) else MaterialTheme.colorScheme.onSurface)
                     }
+                } else {
+                    IconButton(onClick = { vm.sendText(input); input = "" }) {
+                        Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StickerPicker(onPick: (String) -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        LazyVerticalGrid(GridCells.Fixed(4), Modifier.height(250.dp).padding(8.dp)) {
+            gridItems(StickerPack.all, key = { it.id }) { st ->
+                Column(
+                    Modifier.clip(RoundedCornerShape(16.dp)).clickable { onPick(st.id) }.padding(6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Sticker(st.id, 64.dp)
+                    Text(stringResource(st.label), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
             }
         }
@@ -205,6 +263,25 @@ private fun MessageBubble(m: MessageEntity, transfer: TransferEntity?, senderLab
         return
     }
     val mine = m.outgoing
+    if (m.kind == MessageKind.STICKER) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
+            senderLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
+            Sticker(m.text ?: "", 132.dp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(clockTime(context, m.createdAt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (mine) StatusIcon(m.status)
+            }
+        }
+        return
+    }
+    if (m.kind == MessageKind.NUDGE) {
+        Text(
+            if (mine) stringResource(R.string.nudge_sent) else stringResource(R.string.nudge_received, senderLabel ?: stringResource(R.string.they)),
+            style = MaterialTheme.typography.labelLarge, color = Ember,
+            modifier = Modifier.fillMaxWidth().padding(8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+        return
+    }
     Box(Modifier.fillMaxWidth().padding(vertical = 3.dp), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
         Surface(
             color = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -241,13 +318,13 @@ private fun FileContent(t: TransferEntity) {
             Image(it, t.fileName, contentScale = ContentScale.Crop,
                 modifier = Modifier.size(240.dp, 180.dp).clip(RoundedCornerShape(12.dp)).clickable { openFile(context, t) })
         }
-    } else if (kind == FileKind.AUDIO && complete) {
+    } else if ((kind == FileKind.AUDIO || kind == FileKind.PUSH_TO_TALK) && complete) {
         var playing by remember { mutableStateOf(VoicePlayer.playingPath == t.localPath) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { VoicePlayer.toggle(t.localPath) { playing = false }; playing = VoicePlayer.playingPath == t.localPath }) {
                 Icon(if (playing) Icons.Filled.Stop else Icons.Filled.PlayArrow, stringResource(R.string.play))
             }
-            Text(stringResource(R.string.voice_message), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(if (kind == FileKind.PUSH_TO_TALK) R.string.walkie_clip else R.string.voice_message), style = MaterialTheme.typography.bodyMedium)
         }
     } else {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(enabled = complete) { openFile(context, t) }) {

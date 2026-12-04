@@ -67,21 +67,38 @@ fun OnboardingFlow(onRequestPermissions: () -> Unit) {
 
 @Composable
 private fun WelcomePage(page: Page, index: Int, count: Int, onNext: () -> Unit) {
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.weight(1f))
-        Surface(shape = RoundedCornerShape(36.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), modifier = Modifier.size(120.dp)) {
-            Box(contentAlignment = Alignment.Center) { Icon(page.icon, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary) }
+    app.echostone.ui.art.StarrySky {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                app.echostone.ui.art.EchoLogo(44.dp)
+                Spacer(Modifier.size(10.dp))
+                Text(stringResource(R.string.app_name).uppercase(), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            }
+            Spacer(Modifier.weight(0.3f))
+            when (index) {
+                0 -> app.echostone.ui.art.CampfireScene(Modifier.fillMaxWidth().height(280.dp))
+                1 -> Row(verticalAlignment = Alignment.Bottom) {
+                    app.echostone.ui.art.Sticker("pebble_cairn", 150.dp)
+                    app.echostone.ui.art.Sticker("pebble_echo", 130.dp)
+                }
+                else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row { app.echostone.ui.art.Sticker("pebble_wave", 100.dp); app.echostone.ui.art.Sticker("pebble_tent", 100.dp) }
+                    Row { app.echostone.ui.art.Sticker("pebble_coffee", 100.dp); app.echostone.ui.art.Sticker("pebble_love", 100.dp) }
+                }
+            }
+            Spacer(Modifier.height(28.dp))
+            Text(stringResource(page.title), style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(page.body), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(count) { Dot(if (it == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline) }
+            }
+            Spacer(Modifier.height(20.dp))
+            Button(onClick = onNext, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp)) {
+                Text(stringResource(R.string.next).uppercase())
+            }
         }
-        Spacer(Modifier.height(36.dp))
-        Text(stringResource(page.title), style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(page.body), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.weight(1.2f))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            repeat(count) { Dot(if (it == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) }
-        }
-        Spacer(Modifier.height(24.dp))
-        Button(onClick = onNext, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text(stringResource(R.string.next)) }
     }
 }
 

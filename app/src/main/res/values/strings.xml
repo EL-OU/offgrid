@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_text">OFFGRID works without internet, mobile data or Wi-Fi routers. No accounts, no servers, no tracking. Messages travel phone-to-phone over Bluetooth and Wi-Fi and are relayed by other OFFGRID users.</string>
+    <string name="about_text">Echo Stone keeps your crew talking where there\'s no signal — at camp, on the trail, in a basement office or a crowded venue. Phones talk directly over Bluetooth and Wi-Fi and pass messages along, stone to stone, like an echo. No accounts, no servers, no tracking.</string>
     <string name="accept">Accept</string>
     <string name="add">Add</string>
     <string name="add_contact">Add contact</string>
@@ -8,7 +8,7 @@
     <string name="anonymous">Anonymous</string>
     <string name="anonymous_mode">Anonymous discovery</string>
     <string name="anonymous_mode_desc">Don’t broadcast your name or neighbours; only phones directly next to you can see you exist.</string>
-    <string name="app_name" translatable="false">OFFGRID</string>
+    <string name="app_name" translatable="false">Echo Stone</string>
     <string name="ask_before_connecting">Ask before connecting</string>
     <string name="ask_before_connecting_desc">Approve each new device before it can link to yours. Contacts connect automatically.</string>
     <string name="attach">Attach file</string>
@@ -16,19 +16,36 @@
     <string name="back">Back</string>
     <string name="battery">Battery</string>
     <string name="battery_allow">Allow background running</string>
-    <string name="battery_ok">OFFGRID can keep relaying in the background.</string>
+    <string name="battery_ok">Echo Stone can keep relaying in the background.</string>
     <string name="battery_restricted">Battery optimisation may pause the mesh when the screen is off.</string>
-    <string name="battery_vendor_note">Some brands (Xiaomi, Huawei, Oppo, Samsung) also need OFFGRID allowed in their own battery manager.</string>
+    <string name="battery_vendor_note">Some brands (Xiaomi, Huawei, Oppo, Samsung) also need Echo Stone allowed in their own battery manager.</string>
     <string name="ble_desc">Discovery and messages, 10–40 m. Works on every phone.</string>
     <string name="block">Block</string>
-    <string name="bluetooth_off">Bluetooth is off. OFFGRID cannot find anyone.</string>
+    <string name="bluetooth_off">Bluetooth is off. Echo Stone cannot find anyone.</string>
+    <string name="call_ble_note">Bluetooth link: low-res video. Get closer or turn on Wi-Fi for smoother video.</string>
+    <string name="call_busy">They\'re on another call</string>
+    <string name="call_declined">Call declined</string>
+    <string name="call_ended">Call ended</string>
+    <string name="call_link_lost">Connection lost — too far apart?</string>
+    <string name="call_no_answer">No answer</string>
+    <string name="call_not_in_range">Calls need the person within direct range (Bluetooth ~10–40 m, Wi-Fi ~30–100 m). Send a message instead — it will hop through the mesh.</string>
+    <string name="call_ringing">Ringing…</string>
+    <string name="camera">Camera</string>
+    <string name="campfire_around">%1$d people around the fire</string>
+    <string name="campfire_explainer">One open channel for everyone nearby — your camp, your hiking group, your office floor. Like a walkie-talkie channel, anyone in range can hear it.</string>
+    <string name="campfire_footer">🔥 Campfire is public: everyone nearby can read it</string>
+    <string name="campfire_join">Join the fire</string>
+    <string name="campfire_nobody">Nobody around the fire yet. When phones with Echo Stone come near, they\'ll gather here.</string>
+    <string name="campfire_office">Office tip: \"Coffee run?\" \"Meeting moved to room 2\" — no Wi-Fi, no Slack, no problem. Use private chats or groups for anything confidential.</string>
+    <string name="campfire_title">The Campfire</string>
     <string name="cancel">Cancel</string>
+    <string name="channel_calls">Calls</string>
     <string name="channel_messages">Messages</string>
     <string name="channel_requests">Connection requests</string>
     <string name="channel_service">Mesh running</string>
     <string name="channel_sos">Emergency alerts</string>
-    <string name="chats_empty_body">Open Nearby to see who is around, or add a contact with their code.</string>
-    <string name="chats_empty_title">No conversations yet</string>
+    <string name="chats_empty_body">Say hi at the Campfire, or open Nearby to see who\'s around.</string>
+    <string name="chats_empty_title">The cave is quiet…</string>
     <string name="communication_methods">Communication methods</string>
     <string name="connected_now">Connected now</string>
     <string name="connection_request_body">%1$s (%2$s) wants to connect. Accepting lets your phones exchange encrypted mesh traffic.</string>
@@ -41,6 +58,7 @@
     <string name="copy_contact_code">Copy code</string>
     <string name="create">Create</string>
     <string name="danger_zone">Danger zone</string>
+    <string name="decline">Decline</string>
     <string name="delete_chat">Delete conversation</string>
     <string name="e2e_footer">🔒 End-to-end encrypted · relays can’t read it</string>
     <string name="edit">Edit</string>
@@ -55,9 +73,12 @@
     <string name="group_members">%1$d members</string>
     <string name="group_name">Group name</string>
     <string name="group_no_contacts">Add contacts first — start a chat from Nearby or paste a contact code.</string>
+    <string name="hang_up">End</string>
     <string name="header_counts">%1$d nearby · %2$d linked</string>
     <string name="hops_away">%1$d hop(s) away</string>
     <string name="hops_seen">%1$d hops · seen %2$s</string>
+    <string name="incoming_video_call">Incoming video call</string>
+    <string name="incoming_voice_call">Incoming call</string>
     <string name="lang_ar" translatable="false">العربية</string>
     <string name="lang_en" translatable="false">English</string>
     <string name="lang_fr" translatable="false">Français</string>
@@ -73,6 +94,7 @@
     <string name="mark_verified">I compared it — mark as verified</string>
     <string name="mesh_map">Mesh network map</string>
     <string name="message_hint">Message</string>
+    <string name="mute">Mute</string>
     <string name="new_chat">New</string>
     <string name="new_group">New group</string>
     <string name="new_message">New message</string>
@@ -80,21 +102,24 @@
     <string name="nickname">Nickname</string>
     <string name="nickname_optional">Nickname (optional)</string>
     <string name="no_app_to_open">No app on this phone can open this file.</string>
-    <string name="no_neighbors">No OFFGRID device in radio range right now. Stay nearby other users — or walk closer: Bluetooth reaches about 10–40 m.</string>
+    <string name="no_neighbors">No Echo Stone device in radio range right now. Stay nearby other users — or walk closer: Bluetooth reaches about 10–40 m.</string>
+    <string name="nudge">Nudge</string>
+    <string name="nudge_received">👋 %1$s nudged you!</string>
+    <string name="nudge_sent">👋 You nudged them</string>
     <string name="ok">OK</string>
-    <string name="onb1_body">No internet, no mobile data, no Wi-Fi router? OFFGRID connects nearby phones directly with Bluetooth and Wi-Fi.</string>
-    <string name="onb1_title">Talk without a network</string>
-    <string name="onb2_body">Messages hop from phone to phone to reach people out of range, and wait safely until they can be delivered. The more people use it, the farther it reaches.</string>
-    <string name="onb2_title">Every phone is a relay</string>
-    <string name="onb3_body">Messages are end-to-end encrypted. Phones that relay them can’t read them. No account, phone number or server is needed.</string>
-    <string name="onb3_title">Private by design</string>
+    <string name="onb1_body">Camping in the hills or stuck in an office with no Wi-Fi? Echo Stone links nearby phones directly — chat, talk and call around the fire.</string>
+    <string name="onb1_title">Your crew, no signal needed</string>
+    <string name="onb2_body">Like a voice echoing through a cave, messages bounce from phone to phone to reach teammates out of range — and wait patiently until they can be delivered.</string>
+    <string name="onb2_title">Every phone is an echo stone</string>
+    <string name="onb3_body">Video calls, a walkie-talkie button, Pebble stickers and nudges. All end-to-end encrypted — phones that pass your messages along can\'t read them.</string>
+    <string name="onb3_title">Talk, see, have fun</string>
     <string name="paste">Paste</string>
     <string name="perm_grant">Grant permissions</string>
-    <string name="perm_intro">Android requires these to let phones talk directly. OFFGRID never uploads anything.</string>
+    <string name="perm_intro">Android requires these to let phones talk directly. Echo Stone never uploads anything.</string>
     <string name="perm_location">Location (optional)</string>
     <string name="perm_location_why">Only to attach GPS to an SOS you send. On Android 12 and older it is also required by the system for Bluetooth scanning.</string>
     <string name="perm_nearby">Nearby devices</string>
-    <string name="perm_nearby_why">Find and connect to other OFFGRID phones over Bluetooth.</string>
+    <string name="perm_nearby_why">Find and connect to other Echo Stone phones over Bluetooth.</string>
     <string name="perm_notifications">Notifications</string>
     <string name="perm_notifications_why">Alert you about messages and SOS while the app is in the background.</string>
     <string name="perm_still_missing">Some required permissions are still missing.</string>
@@ -108,11 +133,14 @@
     <string name="privacy">Privacy</string>
     <string name="profile">Profile</string>
     <string name="profile_edit_title">Edit profile</string>
-    <string name="profile_intro">Pick a name nearby people will see. It stays on the mesh only — no phone number, no account.</string>
+    <string name="profile_intro">Pick the name your crew will see. No phone number, no account.</string>
     <string name="profile_name">Display name</string>
-    <string name="profile_name_hint">e.g. Amina — Red Crescent team</string>
+    <string name="profile_name_hint">e.g. Sam — base camp / Lina — 3rd floor</string>
     <string name="profile_start">Start</string>
     <string name="profile_title">Create your profile</string>
+    <string name="ptt_hold">Hold to talk</string>
+    <string name="ptt_talking">🎙 Talking… release to send</string>
+    <string name="ptt_too_short">Hold the mic button while you talk</string>
     <string name="quality_excellent">Excellent</string>
     <string name="quality_fair">Fair</string>
     <string name="quality_good">Good</string>
@@ -131,7 +159,7 @@
     <string name="save">Save</string>
     <string name="send">Send</string>
     <string name="service_text">%1$d nearby · %2$d connected</string>
-    <string name="service_title">OFFGRID mesh is active</string>
+    <string name="service_title">Echo Stone mesh is active</string>
     <string name="share">Share</string>
     <string name="sos" translatable="false">SOS</string>
     <string name="sos_alerts">Alerts</string>
@@ -155,6 +183,21 @@
     <string name="sos_sent_no_location">SOS broadcast (without location).</string>
     <string name="sos_sent_with_location">SOS broadcast with your GPS position.</string>
     <string name="sos_yours">Your SOS</string>
+    <string name="speaker">Speaker</string>
+    <string name="st_cairn">We\'re here</string>
+    <string name="st_campfire">Fire\'s on</string>
+    <string name="st_coffee">Coffee?</string>
+    <string name="st_echo">Helloooo</string>
+    <string name="st_help">Need a hand</string>
+    <string name="st_laugh">LOL</string>
+    <string name="st_love">Love it</string>
+    <string name="st_meeting">In a meeting</string>
+    <string name="st_otw">On my way</string>
+    <string name="st_shy">Hehe</string>
+    <string name="st_sleep">Sleeping</string>
+    <string name="st_tent">At the tent</string>
+    <string name="st_thumbs">OK!</string>
+    <string name="st_wave">Hi!</string>
     <string name="stat_bytes">Data</string>
     <string name="stat_connected">connected</string>
     <string name="stat_duplicates">Duplicates dropped</string>
@@ -170,19 +213,23 @@
     <string name="status_failed">Not delivered (expired)</string>
     <string name="status_queued">Waiting for a route</string>
     <string name="status_sent">Sent into the mesh</string>
+    <string name="stickers">Stickers</string>
+    <string name="switch_camera">Flip</string>
     <string name="sys_group_created">You created this group</string>
     <string name="sys_group_invited">You were added to this group</string>
+    <string name="tab_campfire">Campfire</string>
     <string name="tab_chats">Chats</string>
     <string name="tab_nearby">Nearby</string>
     <string name="tab_network">Network</string>
     <string name="tab_settings">Settings</string>
+    <string name="they">They</string>
     <string name="traffic">Traffic</string>
     <string name="transfer_corrupt">File damaged in transit (checksum mismatch)</string>
     <string name="transfer_failed">Transfer expired</string>
     <string name="transfer_receiving">Receiving · %1$d%%</string>
     <string name="transfer_sending">Delivered · %1$d%%</string>
     <string name="transport_ble">Bluetooth LE</string>
-    <string name="transport_discovered">%1$d OFFGRID device(s) heard</string>
+    <string name="transport_discovered">%1$d Echo Stone device(s) heard</string>
     <string name="transport_memory">Test link</string>
     <string name="transport_wifi_aware">Wi-Fi Aware</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
@@ -199,7 +246,10 @@
     <string name="unverify">Undo</string>
     <string name="verified">Verified</string>
     <string name="via_hops">via %1$d hops</string>
+    <string name="video_call">Video call</string>
+    <string name="voice_call">Voice call</string>
     <string name="voice_message">Voice message</string>
+    <string name="walkie_clip">Walkie-talkie</string>
     <string name="wants_to_connect_via">Wants to connect via %1$s</string>
     <string name="wifi_aware_desc">Fast links without a router, on phones that support it (Pixel, many Samsung).</string>
     <string name="wifi_direct_desc">Fast links for photos and video, 30–100 m. Some phones show a one-time confirmation.</string>

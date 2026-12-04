@@ -115,6 +115,30 @@ class ChatViewModel(private val c: AppContainer, val conversationId: String) : V
         if (send && f != null) viewModelScope.launch { repo.sendVoice(conversationId, f) } else f?.delete()
     }
 
+    fun sendSticker(id: String) = viewModelScope.launch { repo.sendSticker(conversationId, id) }
+    fun nudge() = viewModelScope.launch { repo.sendNudge(conversationId) }
+
+    // Walkie-talkie: hold to talk, release to send
+    private val _talking = MutableStateFlow(false)
+    val talking = _talking.asStateFlow()
+    fun startTalking() { if (!_talking.value) _talking.value = recorder.start() }
+    fun stopTalking(send: Boolean) {
+        if (!_talking.value) return
+        val f = recorder.stop()
+        _talking.value = false
+        if (send && f != null) viewModelScope.launch { repo.sendPushToTalk(conversationId, f) } else {
+            f?.delete(); if (send) _toast.tryEmit(app.echostone.R.string.ptt_too_short)
+        }
+    }
+
+    /** Starts a call; false if the person is not in direct radio range. */
+    fun call(video: Boolean): Boolean {
+        if (isGroup) return false
+        val ok = c.calls.startCall(target, video)
+        if (!ok) _toast.tryEmit(app.echostone.R.string.call_not_in_range)
+        return ok
+    }
+
     fun accept() = viewModelScope.launch { repo.acceptRequest(target.hex) }
     fun block() = viewModelScope.launch { repo.setBlocked(target.hex, true) }
 
@@ -244,6 +268,7 @@ class NewGroupViewModel(private val c: AppContainer) : ViewModel() {
 
 /** Combined counters for the home header. */
 class HomeViewModel(private val c: AppContainer) : ViewModel() {
+    val callState = c.calls.state
     val header = state(
         combine(c.mesh.neighbors, c.transports.nearbyCount, c.repository.activeSosCount()) { n, nearby, sos -> Triple(n.size, maxOf(nearby, n.size), sos) },
         Triple(0, 0, 0),

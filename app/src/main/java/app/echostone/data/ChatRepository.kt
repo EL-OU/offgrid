@@ -15,6 +15,7 @@ import app.echostone.core.mesh.MeshNode
 import app.echostone.core.protocol.Content
 import app.echostone.core.protocol.FileKind
 import app.echostone.core.protocol.SosPayload
+import app.echostone.core.protocol.Campfire
 import app.echostone.data.db.ChunkPacketEntity
 import app.echostone.data.db.ContactEntity
 import app.echostone.data.db.GroupEntity
@@ -80,8 +81,18 @@ class ChatRepository(
 
     val myNodeId: NodeId get() = identity.nodeId
 
+    /** The public Campfire channel always exists, for everyone nearby. */
+    suspend fun ensureCampfire() {
+        if (db.groups().get(Campfire.GROUP_ID.hex) == null) {
+            db.groups().upsert(GroupEntity(Campfire.GROUP_ID.hex, "Campfire", Campfire.KEY, "", 0L))
+        }
+    }
+
+    val campfireConversationId: String get() = ConversationIds.group(Campfire.GROUP_ID)
+
     fun start() {
         if (job != null) return
+        scope.launch(Dispatchers.IO) { ensureCampfire() }
         job = scope.launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
             mesh.events.collect { e -> runCatching { handle(e) } }
         }
@@ -162,6 +173,24 @@ class ChatRepository(
         db.messages().insert(
             MessageEntity(packetId, cid, myNodeId.hex, true, MessageKind.TEXT, trimmed, null, MessageStatus.QUEUED, System.currentTimeMillis()),
         )
+    }
+
+    suspend fun sendSticker(cid: String, stickerId: String) = withContext(Dispatchers.IO) {
+        val id = sendContent(cid, Content.Sticker(stickerId)) ?: return@withContext
+        db.messages().insert(MessageEntity(id, cid, myNodeId.hex, true, MessageKind.STICKER, stickerId, null, MessageStatus.QUEUED, System.currentTimeMillis()))
+    }
+
+    suspend fun sendNudge(cid: String) = withContext(Dispatchers.IO) {
+        val id = sendContent(cid, Content.Nudge) ?: return@withContext
+        db.messages().insert(MessageEntity(id, cid, myNodeId.hex, true, MessageKind.NUDGE, null, null, MessageStatus.QUEUED, System.currentTimeMillis()))
+    }
+
+    /** Walkie-talkie: a voice clip that plays by itself on arrival. */
+    suspend fun sendPushToTalk(cid: String, file: File): SendFileResult = withContext(Dispatchers.IO) {
+        sentDir.mkdirs()
+        val local = File(sentDir, "${System.nanoTime()}_ptt.m4a")
+        file.copyTo(local, overwrite = true); file.delete()
+        sendLocalFile(cid, local, "walkie-talkie.m4a", "audio/mp4", FileKind.PUSH_TO_TALK, null)
     }
 
     /** Sends [content] to a private or group conversation; returns the packet id, or null if impossible. */
@@ -316,6 +345,23 @@ class ChatRepository(
                 )
                 if (ok != -1L && activeConversation != cid) notifier.showMessage(cid, senderName, content.text)
             }
+            is Content.Sticker -> {
+                val ok = db.messages().insert(
+                    MessageEntity(packetId, cid, sender.hex, false, MessageKind.STICKER, content.stickerId.take(64), null, MessageStatus.RECEIVED, createdAt, hops,
+                        read = activeConversation == cid),
+                )
+                if (ok != -1L && activeConversation != cid) notifier.showMessage(cid, senderName, "🪨 Sticker")
+            }
+            Content.Nudge -> {
+                val ok = db.messages().insert(
+                    MessageEntity(packetId, cid, sender.hex, false, MessageKind.NUDGE, null, null, MessageStatus.RECEIVED, createdAt, hops,
+                        read = activeConversation == cid),
+                )
+                if (ok != -1L) {
+                    buzz()
+                    if (activeConversation != cid) notifier.showMessage(cid, senderName, "👋 Nudge!")
+                }
+            }
             is Content.FileOffer -> onFileOffer(cid, sender, packetId, content, createdAt, hops, senderName)
             is Content.FileChunk -> onFileChunk(content)
             is Content.GroupInvite -> {
@@ -381,9 +427,19 @@ class ChatRepository(
     private suspend fun persistProgress(transferId: String, assembler: ChunkAssembler) {
         db.transfers().progress(transferId, assembler.bitmap(), assembler.receivedCount)
         if (assembler.isComplete) {
-            db.transfers().setStatus(transferId, if (assembler.verify()) TransferStatus.COMPLETE else TransferStatus.CORRUPT)
+            val ok = assembler.verify()
+            db.transfers().setStatus(transferId, if (ok) TransferStatus.COMPLETE else TransferStatus.CORRUPT)
             assemblers.remove(transferId)
+            val t = db.transfers().get(transferId)
+            if (ok && t != null && t.kind == FileKind.PUSH_TO_TALK.code && activeConversation == t.conversationId) {
+                withContext(Dispatchers.Main) { app.echostone.media.VoicePlayer.toggle(t.localPath) {} }
+            }
         }
+    }
+
+    private fun buzz() {
+        val v = context.getSystemService(android.os.Vibrator::class.java) ?: return
+        v.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 120, 80, 120, 80, 260), -1))
     }
 
     private fun TransferEntity.toOffer() = Content.FileOffer(transferId, fileName, mimeType, size, chunkSize, chunkCount, sha256, FileKind.of(kind), caption)

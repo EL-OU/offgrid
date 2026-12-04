@@ -41,18 +41,21 @@ import app.echostone.ui.theme.Amber
 import app.echostone.ui.theme.Emergency
 import app.echostone.ui.theme.Signal
 
-/** Deterministic colour + initials avatar (no photos are ever broadcast). */
+/** Deterministic colour + initials on a pebble-shaped avatar (no photos are ever broadcast). */
 @Composable
 fun Avatar(seed: String, label: String, size: Dp = 44.dp, group: Boolean = false) {
-    val palette = listOf(0xFF2BD9A0, 0xFF7CC4FF, 0xFFFFB547, 0xFFB794F6, 0xFFFF7A90, 0xFF5EEAD4, 0xFFF6AD55)
+    val palette = listOf(0xFFFFC83D, 0xFF9C8CFF, 0xFFCB63DA, 0xFFFF8F3F, 0xFF7FD3FF, 0xFF5EE0A6, 0xFFFF8FB8)
     val color = Color(palette[(seed.hashCode() and 0x7fffffff) % palette.size])
     val initials = label.trim().removePrefix("#").split(" ").filter { it.isNotBlank() }.take(2)
         .joinToString("") { it.take(1).uppercase() }.ifBlank { "?" }
-    Box(
-        Modifier.size(size).clip(if (group) RoundedCornerShape(size / 3) else CircleShape).background(color.copy(alpha = 0.22f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(initials, color = color, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.38f).sp)
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.size(size)) {
+            val c = androidx.compose.ui.geometry.Offset(this.size.width / 2, this.size.height / 2)
+            val p = app.echostone.ui.art.stonePath(c, this.size.width * 0.96f, this.size.height * (if (group) 0.96f else 0.88f))
+            drawPath(p, color.copy(alpha = 0.22f))
+            drawPath(p, color.copy(alpha = 0.6f), style = androidx.compose.ui.graphics.drawscope.Stroke(this.size.width * 0.04f))
+        }
+        Text(initials, color = color, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.36f).sp)
     }
 }
 

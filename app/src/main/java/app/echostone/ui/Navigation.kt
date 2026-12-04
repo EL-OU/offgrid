@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -49,12 +50,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import app.echostone.EchoStoneApp
 import app.echostone.R
+import app.echostone.EchoStoneApp
 import app.echostone.service.MeshService
 import app.echostone.transport.Permissions
 import app.echostone.ui.components.Dot
 import app.echostone.ui.screens.AddContactScreen
+import app.echostone.ui.screens.CallScreen
+import app.echostone.ui.screens.CampfireScreen
 import app.echostone.ui.screens.ChatScreen
 import app.echostone.ui.screens.ChatsScreen
 import app.echostone.ui.screens.ContactScreen
@@ -83,6 +86,7 @@ object Routes {
     const val FILES = "files"
     const val EMERGENCY = "emergency"
     const val PROFILE = "profile"
+    const val CALL = "call"
     fun chat(cid: String) = "chat/${Uri.encode(cid)}"
     fun contact(id: String) = "contact/$id"
 }
@@ -121,6 +125,15 @@ private fun MainNav(pendingRoute: MutableState<String?>) {
             r.startsWith("chat/") -> nav.navigate(Routes.chat(r.removePrefix("chat/")))
             r == "emergency" -> nav.navigate(Routes.EMERGENCY)
             r == "nearby" -> nav.navigate(Routes.HOME)
+            r == "call" -> nav.navigate(Routes.CALL) { launchSingleTop = true }
+        }
+    }
+    // Any ringing call (incoming or outgoing) opens the call screen.
+    val calls = (LocalContext.current.applicationContext as EchoStoneApp).container.calls
+    val callState by calls.state.collectAsStateWithLifecycle()
+    LaunchedEffect(callState.phase) {
+        if (callState.phase == app.echostone.call.CallPhase.INCOMING || callState.phase == app.echostone.call.CallPhase.OUTGOING) {
+            if (nav.currentDestination?.route != Routes.CALL) nav.navigate(Routes.CALL) { launchSingleTop = true }
         }
     }
     ConnectionRequestDialog()
@@ -138,12 +151,14 @@ private fun MainNav(pendingRoute: MutableState<String?>) {
         composable(Routes.MAP) { MeshMapScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.FILES) { FilesScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.EMERGENCY) { EmergencyScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.CALL) { CallScreen(onClose = { if (nav.currentDestination?.route == Routes.CALL) nav.popBackStack() }) }
         composable(Routes.PROFILE) { ProfileScreen(onDone = { nav.popBackStack() }, isEditing = true) }
     }
 }
 
 private enum class Tab(val label: Int, val icon: ImageVector) {
     CHATS(R.string.tab_chats, Icons.Filled.Chat),
+    CAMPFIRE(R.string.tab_campfire, Icons.Filled.LocalFireDepartment),
     NEARBY(R.string.tab_nearby, Icons.Filled.People),
     NETWORK(R.string.tab_network, Icons.Filled.AccountTree),
     SETTINGS(R.string.tab_settings, Icons.Filled.Settings),
@@ -161,6 +176,8 @@ private fun HomeScaffold(nav: NavHostController) {
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        app.echostone.ui.art.EchoLogo(30.dp)
+                        Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.width(12.dp))
                         Dot(if (connected > 0) Signal else MaterialTheme.colorScheme.outline)
@@ -200,6 +217,7 @@ private fun HomeScaffold(nav: NavHostController) {
         val m = Modifier.padding(padding)
         when (tab) {
             Tab.CHATS -> ChatsScreen(m, onOpen = { nav.navigate(Routes.chat(it)) }, onNewGroup = { nav.navigate(Routes.NEW_GROUP) }, onAddContact = { nav.navigate(Routes.ADD_CONTACT) })
+            Tab.CAMPFIRE -> CampfireScreen(m, onJoin = { nav.navigate(Routes.chat("g:" + app.echostone.core.protocol.Campfire.GROUP_ID.hex)) })
             Tab.NEARBY -> NearbyScreen(m, onOpenChat = { nav.navigate(Routes.chat(it)) })
             Tab.NETWORK -> NetworkScreen(m, onOpenMap = { nav.navigate(Routes.MAP) }, onOpenFiles = { nav.navigate(Routes.FILES) })
             Tab.SETTINGS -> SettingsScreen(m, onEditProfile = { nav.navigate(Routes.PROFILE) })
