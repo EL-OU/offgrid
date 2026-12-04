@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -72,6 +71,8 @@ class ScreenshotTour {
         File(outDir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    private fun back() = rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+
     private fun tryStep(name: String, block: () -> Unit) {
         try { block() } catch (e: Throwable) { File(outDir, "$name-FAILED.txt").writeText(e.stackTraceToString()) }
     }
@@ -95,15 +96,15 @@ class ScreenshotTour {
         tryStep("06") { shot("05_chats") }
         tryStep("07") { rule.onNodeWithTag("tab_CAMPFIRE").performClick(); shot("06_campfire_tab") }
         tryStep("08") { rule.onNodeWithText("Join the fire").performClick(); settle(2500); shot("07_campfire_chat") }
-        tryStep("09") { Espresso.pressBack(); settle(); rule.onNodeWithTag("tab_CHATS").performClick(); settle() }
+        tryStep("09") { back(); settle(); rule.onNodeWithTag("tab_CHATS").performClick(); settle() }
         tryStep("10") { rule.onAllNodesWithText("Lina").onFirst().performClick(); settle(2500); shot("08_private_chat") }
         tryStep("11") { rule.onNodeWithContentDescription("Stickers").performClick(); shot("09_sticker_picker") }
-        tryStep("12") { Espresso.pressBack(); settle(); Espresso.pressBack(); settle() }
+        tryStep("12") { back(); settle(); back(); settle() }
         tryStep("13") { rule.onNodeWithTag("tab_NEARBY").performClick(); shot("10_nearby") }
         tryStep("14") { rule.onNodeWithTag("tab_NETWORK").performClick(); shot("11_network") }
         tryStep("15") { rule.onNodeWithTag("tab_SETTINGS").performClick(); shot("12_settings") }
         tryStep("16") { rule.onNodeWithText("SOS").performClick(); settle(2000); shot("13_emergency_sos") }
-        tryStep("17") { Espresso.pressBack(); settle() }
+        tryStep("17") { back(); settle() }
         tryStep("18") {
             container.calls.showForPreview(
                 CallState(CallPhase.INCOMING, demoIds["Lina"]!!.nodeId, "Lina", "00".repeat(16), videoCall = true, cameraOn = false,
