@@ -1,6 +1,7 @@
 package app.echostone
 
 import android.app.Application
+import app.echostone.call.CallManager
 import app.echostone.core.crypto.LocalIdentity
 import app.echostone.core.crypto.PublicIdentity
 import app.echostone.core.mesh.MeshNode
@@ -70,7 +71,7 @@ class AppContainer(val app: Application) {
     }
 
     val repository: ChatRepository by lazy { ChatRepository(app, db, mesh, identity, settings, notifier, scope) }
-    val calls: app.echostone.call.CallManager by lazy { app.echostone.call.CallManager(app, mesh, db, notifier, scope) }
+    val calls: CallManager by lazy { CallManager(app, mesh, db, notifier, scope) }
     val transports: TransportManager by lazy { TransportManager(app, mesh, settings, scope) }
 
     @Volatile var meshStarted = false

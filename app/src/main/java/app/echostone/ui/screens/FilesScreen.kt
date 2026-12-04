@@ -64,7 +64,7 @@ fun FilesScreen(onBack: () -> Unit) {
                     Icon(
                         when (FileKind.of(t.kind)) {
                             FileKind.IMAGE -> Icons.Filled.Image; FileKind.VIDEO -> Icons.Filled.Videocam
-                            FileKind.AUDIO -> Icons.Filled.Audiotrack; FileKind.DOCUMENT -> Icons.Filled.Description
+                            FileKind.AUDIO, FileKind.PUSH_TO_TALK -> Icons.Filled.Audiotrack; FileKind.DOCUMENT -> Icons.Filled.Description
                         },
                         null, tint = MaterialTheme.colorScheme.primary,
                     )
