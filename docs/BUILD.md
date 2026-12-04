@@ -19,7 +19,7 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties      # if not created by Android
 ./gradlew :app:assembleDebug                           # debug APK
 ```
 
-Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (package `app.offgrid.debug`, so it can
+Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (package `app.echostone.debug`, so it can
 sit next to a release build).
 
 ## Release APK (signed)

@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "app.offgrid"
+    namespace = "app.echostone"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.offgrid"
+        applicationId = "app.echostone"
         minSdk = 29          // Android 10: BLE L2CAP CoC + Wi-Fi Aware data path APIs
         targetSdk = 35
         versionCode = 1

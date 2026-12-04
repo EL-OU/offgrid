@@ -50,7 +50,7 @@ atomic duplicate check; two routers on Room stores deliver a message over a link
 * **Minimum 4 Android phones** (Android 10+), ideally from ≥ 2 vendors (e.g. Pixel + Samsung + Xiaomi).
 * Labels A, B, C, D. Debug build installed on all. All have Bluetooth ON.
 * **Mobile data OFF, Wi-Fi not connected to any network, SIM optional** — verify by opening a web page: it must fail.
-* Optional: `adb logcat -s OffgridBle OffgridP2p OffgridAware` on a laptop for diagnostics.
+* Optional: `adb logcat -s EchoBle EchoP2p EchoAware` on a laptop for diagnostics.
 
 Record for every test: phone models + Android versions, distances, pass/fail, time to deliver.
 
@@ -92,7 +92,7 @@ now", and that C/D appear under "Reachable through the mesh" (after ≤ 2 min).
 
 ### T6 — Encryption & authentication
 1. **Safety numbers:** open A's contact for B and B's for A. ✅ Identical 40-digit numbers. Mark verified → ✅ shield icon.
-2. **Relay can't read:** on relay B, use `adb shell run-as app.offgrid.debug ls databases` — DB is SQLCipher; `sqlite3` cannot open it without the key.
+2. **Relay can't read:** on relay B, use `adb shell run-as app.echostone.debug ls databases` — DB is SQLCipher; `sqlite3` cannot open it without the key.
 3. **Impersonation:** wipe D (Settings → Erase all data) and reinstall; D gets a new identity. ✅ On A, the "new D" is a *different* contact/ID and the safety number changes — old conversation is not hijacked.
 4. **Block:** A blocks B. ✅ A refuses B's links (Network → Nearby no longer lists B); messages from B are dropped.
 5. **Ask before connecting:** enable on A; bring a new phone E. ✅ A shows an accept/reject prompt; Reject → E never appears as connected.

@@ -33,20 +33,20 @@ jobs:
         run: ./gradlew --no-daemon :app:assembleDebug
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk OFFGRID-${{ github.run_number }}-debug.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk EchoStone-${{ github.run_number }}-debug.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OFFGRID-debug-apk
-          path: OFFGRID-*.apk
+          name: EchoStone-debug-apk
+          path: EchoStone-*.apk
 
       - name: Publish as GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: OFFGRID build ${{ github.run_number }}
+          name: Echo Stone build ${{ github.run_number }}
           body: |
             Debug APK built from ${{ github.sha }}.
             Install: download the .apk on your phone, open it, allow "Install unknown apps".
-          files: OFFGRID-*.apk
+          files: EchoStone-*.apk
           prerelease: true

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "OFFGRID"
+rootProject.name = "EchoStone"
 include(":core", ":app")

@@ -48,7 +48,7 @@ Dependency rule: `ui → (viewmodels) → repositories → core`. Transports onl
 
 * Each install generates an **Ed25519 signing key** and an **X25519 key-agreement key**.
 * `NodeId = SHA-256(Ed25519 public key)[0..16]` (128-bit, shown as hex).
-* `PublicIdentity = (signPub, dhPub, binding)`, `binding = Ed25519-sign("offgrid/id/v1" ‖ dhPub)`,
+* `PublicIdentity = (signPub, dhPub, binding)`, `binding = Ed25519-sign("echostone/id/v1" ‖ dhPub)`,
   so nobody can attach a different encryption key to someone's identity.
 * Private keys are wrapped with an AES-256-GCM key that lives in the **Android Keystore**
   (hardware-backed where available) and never leave the device.
@@ -63,7 +63,7 @@ Every radio connection is turned into a `FrameLink` (length-prefixed frames, max
 1. Both sides send `HELLO = (PublicIdentity, ephemeral X25519 pub, 16-byte nonce, Ed25519 sig)`.
 2. Each side verifies the signature and the identity binding.
 3. `shared = X25519(myEphemeral, peerEphemeral)`;
-   `keys = HKDF(shared, salt = SHA-256(HELLO_low ‖ HELLO_high), "offgrid/link/v1")` → two
+   `keys = HKDF(shared, salt = SHA-256(HELLO_low ‖ HELLO_high), "echostone/link/v1")` → two
    directional AES-256-GCM keys (forward secret per link).
 4. Both send an encrypted `CONFIRM(transcript hash)`. Wrong keys → link dropped.
 5. Every following frame: `counter(8) ‖ AES-GCM(key, nonce=counter, aad=counter)`. Counters
@@ -148,7 +148,7 @@ socket is ready, so a large file never blocks an SOS and nothing is silently dro
   insecure L2CAP channel to the PSM; identity is only revealed inside the encrypted-
   handshake transcript. The token rotates every 15 minutes (and in anonymous mode the
   name is never broadcast).
-* **Wi-Fi Direct**: peers advertise a DNS-SD service `_offgrid._tcp`; the phone with the
+* **Wi-Fi Direct**: peers advertise a DNS-SD service `_echostone._tcp`; the phone with the
   lower device address initiates; group owner listens on TCP 47321.
 * **Wi-Fi Aware**: publish/subscribe `offgrid.mesh`; subscriber requests a NAN data path
   with PSK; TCP over IPv6 link-local on port carried in the network specifier.
