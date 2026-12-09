@@ -6,6 +6,8 @@ import android.os.Build
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -71,6 +73,15 @@ class ScreenshotTour {
         File(outDir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** Polls (advancing the frame clock) until [matcher] appears, up to [timeoutMs]. */
+    private fun waitFor(matcher: androidx.compose.ui.test.SemanticsMatcher, timeoutMs: Long = 15_000) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < end) {
+            if (rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()) return
+            settle(250)
+        }
+    }
+
     private fun back() = rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
 
     private fun tryStep(name: String, block: () -> Unit) {
@@ -82,9 +93,10 @@ class ScreenshotTour {
         rule.mainClock.autoAdvance = false // animations (stars, fire) never stop; drive the clock by hand
         settle(2500)
         tryStep("01") { shot("01_welcome") }
-        tryStep("02") { rule.onNodeWithText("Get started").performClick(); shot("02_permissions") }
+        tryStep("02") { waitFor(hasText("Get started")); rule.onNodeWithText("Get started").performClick(); waitFor(hasText("Later")); shot("02_permissions") }
         tryStep("03") { rule.onNodeWithText("Later").performClick() }
         tryStep("05") {
+            waitFor(hasSetTextAction())
             rule.onNode(hasSetTextAction()).performTextInput("Sam")
             shot("03_create_profile")
             rule.onNodeWithText("Start").performClick()
@@ -92,6 +104,7 @@ class ScreenshotTour {
         settle(4000)
         seedDemo()
         settle(3000)
+        waitFor(hasTestTag("tab_CAMPFIRE"), 20_000)
         tryStep("06") { shot("04_messages") }
         tryStep("07") { rule.onNodeWithTag("tab_CAMPFIRE").performClick().also { settle(1200) }; shot("05_campfire") }
         tryStep("08") { rule.onNodeWithText("Join the fire").performClick().also { settle(1200) }; settle(2500); shot("06_campfire_chat") }
