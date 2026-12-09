@@ -32,10 +32,13 @@
     <string name="call_ringing">Ringing…</string>
     <string name="camera">Camera</string>
     <string name="campfire_around">%1$d people around the fire</string>
+    <string name="campfire_chat_short">Chat</string>
     <string name="campfire_explainer">One open channel for everyone nearby — your camp, your hiking group, your office floor. Like a walkie-talkie channel, anyone in range can hear it.</string>
     <string name="campfire_footer">🔥 Campfire is public: everyone nearby can read it</string>
     <string name="campfire_join">Join the fire</string>
+    <string name="campfire_live">LIVE · nearby only</string>
     <string name="campfire_nobody">Nobody around the fire yet. When phones with Echo Stone come near, they\'ll gather here.</string>
+    <string name="campfire_nobody_short">Waiting for people nearby…</string>
     <string name="campfire_office">Office tip: \"Coffee run?\" \"Meeting moved to room 2\" — no Wi-Fi, no Slack, no problem. Use private chats or groups for anything confidential.</string>
     <string name="campfire_public_short">Public · everyone nearby</string>
     <string name="campfire_title">The Campfire</string>
@@ -47,6 +50,10 @@
     <string name="channel_sos">Emergency alerts</string>
     <string name="chats_empty_body">Say hi at the Campfire, or open Nearby to see who\'s around.</string>
     <string name="chats_empty_title">The cave is quiet…</string>
+    <string name="chip_campers">Campers</string>
+    <string name="chip_festival">Festival crews</string>
+    <string name="chip_hikers">Hikers</string>
+    <string name="chip_office">Office teams</string>
     <string name="communication_methods">Communication methods</string>
     <string name="connected_now">Connected now</string>
     <string name="connection_request_body">%1$s (%2$s) wants to connect. Accepting lets your phones exchange encrypted mesh traffic.</string>
@@ -70,6 +77,7 @@
     <string name="file_too_large">Files over 25 MB can’t be sent over the mesh.</string>
     <string name="file_transfers">File transfers</string>
     <string name="files_empty">No files sent or received yet.</string>
+    <string name="get_started">Get started</string>
     <string name="group_crypto_note">Each member receives the group key in a private encrypted message. Relays can’t read group messages.</string>
     <string name="group_members">%1$d members</string>
     <string name="group_name">Group name</string>
@@ -127,6 +135,9 @@
     <string name="perm_title">Let your phone reach others</string>
     <string name="perm_wifi">Wi-Fi Direct &amp; Wi-Fi Aware</string>
     <string name="perm_wifi_why">Fast phone-to-phone links for photos, video and voice.</string>
+    <string name="pill_inbox">Inbox</string>
+    <string name="pill_requests">Requests</string>
+    <string name="pill_unread">Unread</string>
     <string name="play">Play</string>
     <string name="presence_direct">Connected directly</string>
     <string name="presence_hops">Reachable · %1$d hops</string>
@@ -224,6 +235,7 @@
     <string name="tab_network">Network</string>
     <string name="tab_settings">Settings</string>
     <string name="they">They</string>
+    <string name="title_messages">Messages</string>
     <string name="traffic">Traffic</string>
     <string name="transfer_corrupt">File damaged in transit (checksum mismatch)</string>
     <string name="transfer_failed">Transfer expired</string>
@@ -252,6 +264,9 @@
     <string name="voice_message">Voice message</string>
     <string name="walkie_clip">Walkie-talkie</string>
     <string name="wants_to_connect_via">Wants to connect via %1$s</string>
+    <string name="welcome_footer">No account · No servers · End-to-end encrypted</string>
+    <string name="welcome_headline">Talk to your crew,\nno signal needed</string>
+    <string name="welcome_sub">Chat, call and share with people around you — over Bluetooth and Wi-Fi, phone to phone.</string>
     <string name="wifi_aware_desc">Fast links without a router, on phones that support it (Pixel, many Samsung).</string>
     <string name="wifi_direct_desc">Fast links for photos and video, 30–100 m. Some phones show a one-time confirmation.</string>
     <string name="wipe">Erase</string>

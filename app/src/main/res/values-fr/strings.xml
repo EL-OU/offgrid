@@ -31,10 +31,13 @@
     <string name="call_ringing">Ça sonne…</string>
     <string name="camera">Caméra</string>
     <string name="campfire_around">%1$d personnes autour du feu</string>
+    <string name="campfire_chat_short">Chat</string>
     <string name="campfire_explainer">Un canal ouvert à tous ceux qui sont proches — votre camp, votre groupe de rando, votre étage. Comme un canal de talkie-walkie, tout le monde à portée l’entend.</string>
     <string name="campfire_footer">🔥 Le Feu de camp est public : tout le monde à proximité peut le lire</string>
     <string name="campfire_join">Rejoindre le feu</string>
+    <string name="campfire_live">EN DIRECT · à proximité</string>
     <string name="campfire_nobody">Personne autour du feu pour l’instant. Les téléphones Echo Stone proches se rassembleront ici.</string>
+    <string name="campfire_nobody_short">En attente de personnes à proximité…</string>
     <string name="campfire_office">Astuce bureau : « Pause café ? » « Réunion déplacée en salle 2 » — sans Wi-Fi ni Slack. Utilisez les discussions privées ou groupes pour le confidentiel.</string>
     <string name="campfire_public_short">Public · tout le monde à proximité</string>
     <string name="campfire_title">Le Feu de camp</string>
@@ -46,6 +49,10 @@
     <string name="channel_sos">Alertes d’urgence</string>
     <string name="chats_empty_body">Dites bonjour au Feu de camp, ou ouvrez « À proximité » pour voir qui est là.</string>
     <string name="chats_empty_title">La grotte est calme…</string>
+    <string name="chip_campers">Campeurs</string>
+    <string name="chip_festival">Équipes de festival</string>
+    <string name="chip_hikers">Randonneurs</string>
+    <string name="chip_office">Équipes de bureau</string>
     <string name="communication_methods">Moyens de communication</string>
     <string name="connected_now">Connectés maintenant</string>
     <string name="connection_request_body">%1$s (%2$s) veut se connecter. Accepter permet d’échanger du trafic chiffré.</string>
@@ -69,6 +76,7 @@
     <string name="file_too_large">Les fichiers de plus de 25 Mo ne peuvent pas passer par le réseau.</string>
     <string name="file_transfers">Transferts de fichiers</string>
     <string name="files_empty">Aucun fichier envoyé ou reçu.</string>
+    <string name="get_started">Commencer</string>
     <string name="group_crypto_note">Chaque membre reçoit la clé du groupe par message privé chiffré. Les relais ne peuvent pas lire les messages du groupe.</string>
     <string name="group_members">%1$d membres</string>
     <string name="group_name">Nom du groupe</string>
@@ -123,6 +131,9 @@
     <string name="perm_title">Permettez à votre téléphone d’atteindre les autres</string>
     <string name="perm_wifi">Wi-Fi Direct et Wi-Fi Aware</string>
     <string name="perm_wifi_why">Liens rapides entre téléphones pour photos, vidéos et voix.</string>
+    <string name="pill_inbox">Boîte</string>
+    <string name="pill_requests">Demandes</string>
+    <string name="pill_unread">Non lus</string>
     <string name="play">Lire</string>
     <string name="presence_direct">Connecté directement</string>
     <string name="presence_hops">Joignable · %1$d sauts</string>
@@ -219,6 +230,7 @@
     <string name="tab_network">Réseau</string>
     <string name="tab_settings">Paramètres</string>
     <string name="they">Quelqu’un</string>
+    <string name="title_messages">Messages</string>
     <string name="traffic">Trafic</string>
     <string name="transfer_corrupt">Fichier endommagé (somme de contrôle invalide)</string>
     <string name="transfer_failed">Transfert expiré</string>
@@ -247,6 +259,9 @@
     <string name="voice_message">Message vocal</string>
     <string name="walkie_clip">Talkie-walkie</string>
     <string name="wants_to_connect_via">Veut se connecter via %1$s</string>
+    <string name="welcome_footer">Sans compte · Sans serveur · Chiffré de bout en bout</string>
+    <string name="welcome_headline">Parlez à votre équipe,\nsans réseau</string>
+    <string name="welcome_sub">Discutez, appelez et partagez avec les gens autour de vous — en Bluetooth et Wi-Fi, de téléphone à téléphone.</string>
     <string name="wifi_aware_desc">Liens rapides sans routeur, sur les téléphones compatibles (Pixel, nombreux Samsung).</string>
     <string name="wifi_direct_desc">Liens rapides pour photos et vidéos, 30–100 m. Certains téléphones demandent une confirmation.</string>
     <string name="wipe">Effacer</string>

@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         pendingRoute.value = intent?.getStringExtra(EXTRA_ROUTE)
-        setContent { EchoTheme { EchoRoot(pendingRoute) } }
+        setContent { EchoTheme { app.echostone.ui.components.AppBackground { EchoRoot(pendingRoute) } } }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -31,10 +31,13 @@
     <string name="call_ringing">يرنّ…</string>
     <string name="camera">الكاميرا</string>
     <string name="campfire_around">%1$d أشخاص حول النار</string>
+    <string name="campfire_chat_short">دردشة</string>
     <string name="campfire_explainer">قناة مفتوحة لكل من بالقرب — مخيمك، مجموعة المشي، طابق مكتبك. مثل قناة اللاسلكي، يسمعها كل من في النطاق.</string>
     <string name="campfire_footer">🔥 نار المخيم عامة: يمكن لكل من بالقرب قراءتها</string>
     <string name="campfire_join">انضم إلى النار</string>
+    <string name="campfire_live">مباشر · للقريبين فقط</string>
     <string name="campfire_nobody">لا أحد حول النار بعد. عندما تقترب هواتف Echo Stone ستجتمع هنا.</string>
+    <string name="campfire_nobody_short">بانتظار أشخاص قريبين…</string>
     <string name="campfire_office">نصيحة للمكتب: «استراحة قهوة؟» «نُقل الاجتماع إلى القاعة 2» — بلا واي فاي ولا Slack. استخدم المحادثات الخاصة أو المجموعات لأي شيء سري.</string>
     <string name="campfire_public_short">عام · كل من بالقرب</string>
     <string name="campfire_title">نار المخيم</string>
@@ -46,6 +49,10 @@
     <string name="channel_sos">تنبيهات الطوارئ</string>
     <string name="chats_empty_body">قل مرحباً عند نار المخيم، أو افتح «بالقرب» لترى من حولك.</string>
     <string name="chats_empty_title">الكهف هادئ…</string>
+    <string name="chip_campers">المخيّمون</string>
+    <string name="chip_festival">طواقم المهرجانات</string>
+    <string name="chip_hikers">المتنزهون</string>
+    <string name="chip_office">فرق المكاتب</string>
     <string name="communication_methods">وسائل الاتصال</string>
     <string name="connected_now">متصلون الآن</string>
     <string name="connection_request_body">‏%1$s (%2$s) يريد الاتصال. القبول يسمح لهاتفيكما بتبادل حركة مشفّرة.</string>
@@ -69,6 +76,7 @@
     <string name="file_too_large">لا يمكن إرسال ملفات أكبر من 25 ميغابايت عبر الشبكة.</string>
     <string name="file_transfers">نقل الملفات</string>
     <string name="files_empty">لم يتم إرسال أو استلام أي ملف بعد.</string>
+    <string name="get_started">ابدأ الآن</string>
     <string name="group_crypto_note">يتلقى كل عضو مفتاح المجموعة في رسالة خاصة مشفّرة. لا يستطيع الوسطاء قراءة رسائل المجموعة.</string>
     <string name="group_members">%1$d أعضاء</string>
     <string name="group_name">اسم المجموعة</string>
@@ -123,6 +131,9 @@
     <string name="perm_title">اسمح لهاتفك بالوصول إلى الآخرين</string>
     <string name="perm_wifi">واي فاي دايركت وواي فاي أوير</string>
     <string name="perm_wifi_why">اتصالات سريعة بين الهواتف للصور والفيديو والصوت.</string>
+    <string name="pill_inbox">الوارد</string>
+    <string name="pill_requests">الطلبات</string>
+    <string name="pill_unread">غير مقروء</string>
     <string name="play">تشغيل</string>
     <string name="presence_direct">متصل مباشرةً</string>
     <string name="presence_hops">يمكن الوصول · %1$d قفزات</string>
@@ -219,6 +230,7 @@
     <string name="tab_network">الشبكة</string>
     <string name="tab_settings">الإعدادات</string>
     <string name="they">أحدهم</string>
+    <string name="title_messages">الرسائل</string>
     <string name="traffic">الحركة</string>
     <string name="transfer_corrupt">الملف تالف (عدم تطابق المجموع)</string>
     <string name="transfer_failed">انتهت صلاحية النقل</string>
@@ -247,6 +259,9 @@
     <string name="voice_message">رسالة صوتية</string>
     <string name="walkie_clip">لاسلكي</string>
     <string name="wants_to_connect_via">يريد الاتصال عبر %1$s</string>
+    <string name="welcome_footer">بلا حساب · بلا خوادم · مشفّر من طرف إلى طرف</string>
+    <string name="welcome_headline">تحدّث مع فريقك،\nبدون شبكة</string>
+    <string name="welcome_sub">دردش واتصل وشارك مع من حولك — عبر البلوتوث والواي فاي، من هاتف إلى هاتف.</string>
     <string name="wifi_aware_desc">اتصالات سريعة بدون موجّه، على الهواتف الداعمة (بكسل، كثير من سامسونج).</string>
     <string name="wifi_direct_desc">اتصالات سريعة للصور والفيديو، 30–100 م. بعض الهواتف تطلب تأكيداً لمرة واحدة.</string>
     <string name="wipe">مسح</string>

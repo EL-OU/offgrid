@@ -9,6 +9,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import app.echostone.ui.components.GradientButton
+import app.echostone.ui.components.RingAvatar
+import app.echostone.ui.components.RoundButton
+import app.echostone.ui.components.glass
+import app.echostone.ui.theme.AccentGradient
+import app.echostone.ui.theme.Rose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.height
@@ -128,108 +141,104 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
     var showStickers by rememberSaveable { mutableStateOf(false) }
     val isCampfire = conversationId == "g:" + app.echostone.core.protocol.Campfire.GROUP_ID.hex
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable(enabled = !vm.isGroup) { contact?.let { onOpenContact(it.nodeId) } },
-                    ) {
-                        Avatar(conversationId, title, 36.dp, group = vm.isGroup)
-                        Spacer(Modifier.size(10.dp))
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                                if (contact?.verified == true) Icon(Icons.Filled.VerifiedUser, null, Modifier.padding(start = 4.dp).size(14.dp), tint = Signal)
-                            }
-                            Text(
-                                when {
-                                    isCampfire -> stringResource(R.string.campfire_public_short)
-                                    vm.isGroup -> stringResource(R.string.group_members, members)
-                                    direct -> stringResource(R.string.presence_direct)
-                                    hops != null -> stringResource(R.string.presence_hops, hops!!)
-                                    else -> stringResource(R.string.presence_offline)
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (direct) Signal else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+        // ---- glass header ----
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            RoundButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), size = 44.dp, onClick = onBack)
+            Spacer(Modifier.width(10.dp))
+            Row(
+                Modifier.weight(1f).clickable(enabled = !vm.isGroup) { contact?.let { onOpenContact(it.nodeId) } },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RingAvatar(conversationId, title, 46.dp, active = direct, group = vm.isGroup)
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+                        if (contact?.verified == true) Icon(Icons.Filled.VerifiedUser, null, Modifier.padding(start = 4.dp).size(14.dp), tint = Signal)
                     }
-                },
-                actions = {
-                    if (!vm.isGroup) {
-                        IconButton(onClick = { vm.call(false) }, enabled = direct) { Icon(Icons.Filled.Call, stringResource(R.string.voice_call)) }
-                        IconButton(onClick = { vm.call(true) }, enabled = direct) { Icon(Icons.Filled.Videocam, stringResource(R.string.video_call)) }
-                    }
-                    IconButton(onClick = { vm.nudge() }) { Icon(Icons.Filled.Vibration, stringResource(R.string.nudge)) }
-                },
+                    Text(
+                        when {
+                            isCampfire -> stringResource(R.string.campfire_public_short)
+                            vm.isGroup -> stringResource(R.string.group_members, members)
+                            direct -> stringResource(R.string.presence_direct)
+                            hops != null -> stringResource(R.string.presence_hops, hops!!)
+                            else -> stringResource(R.string.presence_offline)
+                        },
+                        style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                        color = if (direct) Signal else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (!vm.isGroup) {
+                RoundButton(Icons.Filled.Call, stringResource(R.string.voice_call), size = 42.dp, enabled = direct) { vm.call(false) }
+                Spacer(Modifier.width(6.dp))
+                RoundButton(Icons.Filled.Videocam, stringResource(R.string.video_call), size = 42.dp, enabled = direct) { vm.call(true) }
+                Spacer(Modifier.width(6.dp))
+            }
+            RoundButton(Icons.Filled.Vibration, stringResource(R.string.nudge), size = 42.dp) { vm.nudge() }
+        }
+        if (!vm.isGroup && contact != null && !contact!!.isContact) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glass(RoundedCornerShape(22.dp)).padding(16.dp)) {
+                Text(stringResource(R.string.request_banner), style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 10.dp)) {
+                    GradientButton(stringResource(R.string.accept), Modifier.height(44.dp)) { vm.accept() }
+                    OutlinedButton(onClick = { vm.block(); onBack() }) { Text(stringResource(R.string.block)) }
+                }
+            }
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
+            items(messages, key = { it.id }) { m ->
+                MessageBubble(m, transfers[m.transferId], if (vm.isGroup && !m.outgoing) names[m.senderNodeId] ?: "#${m.senderNodeId.take(8)}" else null)
+            }
+        }
+        if (talking) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(AccentGradient).padding(12.dp),
+                contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.ptt_talking), color = Color.White, style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        if (showStickers) StickerPicker(onPick = { vm.sendSticker(it); showStickers = false })
+        Text(
+            stringResource(if (isCampfire) R.string.campfire_footer else R.string.e2e_footer), style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally).padding(4.dp),
+        )
+        // ---- floating input pill ----
+        Row(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)
+                .glass(RoundedCornerShape(32.dp), strong = true).padding(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = { showStickers = !showStickers }) {
+                Icon(Icons.Filled.EmojiEmotions, stringResource(R.string.stickers), tint = if (showStickers) Ember else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = { picker.launch(arrayOf("*/*")) }) { Icon(Icons.Filled.AttachFile, stringResource(R.string.attach), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            TextField(
+                value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp, max = 140.dp),
+                placeholder = { Text(stringResource(R.string.message_hint)) },
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, cursorColor = Ember,
+                ),
             )
-        },
-    ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().imePadding()) {
-            if (!vm.isGroup && contact != null && !contact!!.isContact) {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(stringResource(R.string.request_banner), style = MaterialTheme.typography.bodyMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
-                            Button(onClick = { vm.accept() }) { Text(stringResource(R.string.accept)) }
-                            OutlinedButton(onClick = { vm.block(); onBack() }) { Text(stringResource(R.string.block)) }
-                        }
-                    }
-                }
-            }
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
-                items(messages, key = { it.id }) { m ->
-                    MessageBubble(m, transfers[m.transferId], if (vm.isGroup && !m.outgoing) names[m.senderNodeId] ?: "#${m.senderNodeId.take(8)}" else null)
-                }
-            }
-            if (talking) {
-                Surface(color = Ember, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.ptt_talking), color = androidx.compose.ui.graphics.Color(0xFF1A1236),
-                        style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(12.dp),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                }
-            }
-            if (showStickers) StickerPicker(onPick = { vm.sendSticker(it); showStickers = false })
-            Text(
-                stringResource(if (isCampfire) R.string.campfire_footer else R.string.e2e_footer), style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally).padding(4.dp),
-            )
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { showStickers = !showStickers }) {
-                    Icon(Icons.Filled.EmojiEmotions, stringResource(R.string.stickers), tint = if (showStickers) Ember else MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                IconButton(onClick = { picker.launch(arrayOf("*/*")) }) { Icon(Icons.Filled.AttachFile, stringResource(R.string.attach)) }
-                OutlinedTextField(
-                    value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp, max = 140.dp),
-                    placeholder = { Text(stringResource(R.string.message_hint)) }, shape = RoundedCornerShape(24.dp),
-                )
-                if (input.isBlank()) {
-                    // Walkie-talkie: press and hold to talk, release to send
-                    val hasMic = app.echostone.transport.Permissions.granted(context, android.Manifest.permission.RECORD_AUDIO)
-                    Box(
-                        Modifier.padding(start = 6.dp).size(48.dp).clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(if (talking) Ember else MaterialTheme.colorScheme.surfaceContainerHighest)
-                            .pointerInput(hasMic) {
-                                detectTapGestures(onPress = {
-                                    if (!hasMic) { micPermission.launch(android.Manifest.permission.RECORD_AUDIO); return@detectTapGestures }
-                                    vm.startTalking()
-                                    val released = tryAwaitRelease()
-                                    vm.stopTalking(send = released)
-                                })
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Filled.Mic, stringResource(R.string.ptt_hold),
-                            tint = if (talking) androidx.compose.ui.graphics.Color(0xFF1A1236) else MaterialTheme.colorScheme.onSurface)
-                    }
-                } else {
-                    IconButton(onClick = { vm.sendText(input); input = "" }) {
-                        Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), tint = MaterialTheme.colorScheme.primary)
-                    }
-                }
+            if (input.isBlank()) {
+                // Walkie-talkie: press and hold to talk, release to send
+                val hasMic = app.echostone.transport.Permissions.granted(context, android.Manifest.permission.RECORD_AUDIO)
+                Box(
+                    Modifier.size(48.dp).clip(CircleShape)
+                        .then(if (talking) Modifier.background(Rose) else Modifier.background(AccentGradient))
+                        .pointerInput(hasMic) {
+                            detectTapGestures(onPress = {
+                                if (!hasMic) { micPermission.launch(android.Manifest.permission.RECORD_AUDIO); return@detectTapGestures }
+                                vm.startTalking()
+                                val released = tryAwaitRelease()
+                                vm.stopTalking(send = released)
+                            })
+                        },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Filled.Mic, stringResource(R.string.ptt_hold), tint = Color.White) }
+            } else {
+                RoundButton(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), filled = AccentGradient) { vm.sendText(input); input = "" }
             }
         }
     }
@@ -237,7 +246,7 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
 
 @Composable
 private fun StickerPicker(onPick: (String) -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).glass(RoundedCornerShape(28.dp), strong = true)) {
         LazyVerticalGrid(GridCells.Fixed(4), Modifier.height(250.dp).padding(8.dp)) {
             gridItems(StickerPack.all, key = { it.id }) { st ->
                 Column(
@@ -266,7 +275,7 @@ private fun MessageBubble(m: MessageEntity, transfer: TransferEntity?, senderLab
     val mine = m.outgoing
     if (m.kind == MessageKind.STICKER) {
         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
-            senderLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
+            senderLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Ember) }
             Sticker(m.text ?: "", 132.dp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(clockTime(context, m.createdAt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -276,32 +285,33 @@ private fun MessageBubble(m: MessageEntity, transfer: TransferEntity?, senderLab
         return
     }
     if (m.kind == MessageKind.NUDGE) {
-        Text(
-            if (mine) stringResource(R.string.nudge_sent) else stringResource(R.string.nudge_received, senderLabel ?: stringResource(R.string.they)),
-            style = MaterialTheme.typography.labelLarge, color = Ember,
-            modifier = Modifier.fillMaxWidth().padding(8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
+        Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
+            Text(
+                if (mine) stringResource(R.string.nudge_sent) else stringResource(R.string.nudge_received, senderLabel ?: stringResource(R.string.they)),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.glass(RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
+            )
+        }
         return
     }
+    val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = if (mine) 22.dp else 6.dp, bottomEnd = if (mine) 6.dp else 22.dp)
     Box(Modifier.fillMaxWidth().padding(vertical = 3.dp), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
-        Surface(
-            color = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-            shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 4.dp, bottomEnd = if (mine) 4.dp else 18.dp),
-            modifier = Modifier.widthIn(max = 300.dp),
+        Column(
+            Modifier.widthIn(max = 290.dp)
+                .then(if (mine) Modifier.clip(shape).background(AccentGradient) else Modifier.glass(shape))
+                .padding(horizontal = 14.dp, vertical = 9.dp),
         ) {
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                senderLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
-                if (m.kind == MessageKind.FILE) {
-                    if (transfer != null) FileContent(transfer) else Text(stringResource(R.string.attachment))
-                    m.text?.takeIf { it.isNotBlank() }?.let { Text(it, modifier = Modifier.padding(top = 4.dp)) }
-                } else {
-                    Text(m.text ?: "", style = MaterialTheme.typography.bodyLarge)
-                }
-                Row(Modifier.align(Alignment.End).padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (!mine && m.hops > 1) Text(stringResource(R.string.via_hops, m.hops), style = MaterialTheme.typography.labelSmall, color = Amber)
-                    Text(clockTime(context, m.createdAt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (mine) StatusIcon(m.status)
-                }
+            senderLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Ember) }
+            if (m.kind == MessageKind.FILE) {
+                if (transfer != null) FileContent(transfer) else Text(stringResource(R.string.attachment))
+                m.text?.takeIf { it.isNotBlank() }?.let { Text(it, modifier = Modifier.padding(top = 4.dp)) }
+            } else {
+                Text(m.text ?: "", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+            }
+            Row(Modifier.align(Alignment.End).padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (!mine && m.hops > 1) Text(stringResource(R.string.via_hops, m.hops), style = MaterialTheme.typography.labelSmall, color = Amber)
+                Text(clockTime(context, m.createdAt), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f))
+                if (mine) StatusIcon(m.status, tint = Color.White.copy(alpha = 0.8f))
             }
         }
     }

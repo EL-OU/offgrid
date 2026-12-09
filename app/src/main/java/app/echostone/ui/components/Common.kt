@@ -2,6 +2,7 @@ package app.echostone.ui.components
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,21 +42,22 @@ import app.echostone.ui.theme.Amber
 import app.echostone.ui.theme.Emergency
 import app.echostone.ui.theme.Signal
 
-/** Deterministic colour + initials on a pebble-shaped avatar (no photos are ever broadcast). */
+/** Circular gradient avatar with initials (no photos are ever broadcast). */
 @Composable
 fun Avatar(seed: String, label: String, size: Dp = 44.dp, group: Boolean = false) {
-    val palette = listOf(0xFFFFC83D, 0xFF9C8CFF, 0xFFCB63DA, 0xFFFF8F3F, 0xFF7FD3FF, 0xFF5EE0A6, 0xFFFF8FB8)
-    val color = Color(palette[(seed.hashCode() and 0x7fffffff) % palette.size])
+    val palettes = listOf(
+        listOf(0xFF6355FF, 0xFF2DBDF7), listOf(0xFFFF5C8A, 0xFF9B6BFF), listOf(0xFF2DBDF7, 0xFF3EE0A0),
+        listOf(0xFFFF8F3F, 0xFFFF5C8A), listOf(0xFF9B6BFF, 0xFF2DBDF7), listOf(0xFF3EE0A0, 0xFF6355FF), listOf(0xFFFFC83D, 0xFFFF8F3F),
+    )
+    val p = palettes[(seed.hashCode() and 0x7fffffff) % palettes.size]
     val initials = label.trim().removePrefix("#").split(" ").filter { it.isNotBlank() }.take(2)
         .joinToString("") { it.take(1).uppercase() }.ifBlank { "?" }
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-        androidx.compose.foundation.Canvas(Modifier.size(size)) {
-            val c = androidx.compose.ui.geometry.Offset(this.size.width / 2, this.size.height / 2)
-            val p = app.echostone.ui.art.stonePath(c, this.size.width * 0.96f, this.size.height * (if (group) 0.96f else 0.88f))
-            drawPath(p, color.copy(alpha = 0.22f))
-            drawPath(p, color.copy(alpha = 0.6f), style = androidx.compose.ui.graphics.drawscope.Stroke(this.size.width * 0.04f))
-        }
-        Text(initials, color = color, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.36f).sp)
+    val shape = if (group) RoundedCornerShape(size / 3) else CircleShape
+    Box(
+        Modifier.size(size).clip(shape).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(p[0]), Color(p[1])))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(initials, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.36f).sp)
     }
 }
 
@@ -124,26 +126,27 @@ fun Dot(color: Color, size: Dp = 8.dp) = Box(Modifier.size(size).clip(CircleShap
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
-        text.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
+        text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp),
     )
 }
 
 @Composable
-fun InfoCard(modifier: Modifier = Modifier, containerColor: Color = MaterialTheme.colorScheme.surfaceContainer, content: @Composable () -> Unit) {
-    Surface(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), shape = RoundedCornerShape(20.dp), color = containerColor) {
-        Column(Modifier.padding(PaddingValues(16.dp))) { content() }
-    }
+fun InfoCard(modifier: Modifier = Modifier, containerColor: Color? = null, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(26.dp)
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+            .then(if (containerColor != null) Modifier.clip(shape).background(containerColor.copy(alpha = 0.55f)).border(1.dp, app.echostone.ui.theme.GlassBorder, shape) else Modifier.glass(shape))
+            .padding(16.dp),
+    ) { content() }
 }
 
 @Composable
-fun StatTile(value: String, label: String, modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary) {
-    Surface(modifier, shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.padding(14.dp)) {
-            Text(value, style = MaterialTheme.typography.headlineSmall, color = accent, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.size(2.dp))
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-        }
+fun StatTile(value: String, label: String, modifier: Modifier = Modifier, accent: Color = app.echostone.ui.theme.Cyan) {
+    Column(modifier.glass(RoundedCornerShape(22.dp)).padding(14.dp)) {
+        Text(value, style = MaterialTheme.typography.headlineSmall, color = accent, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.size(2.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
     }
 }
 

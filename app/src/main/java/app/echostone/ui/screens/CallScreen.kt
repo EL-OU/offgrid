@@ -72,7 +72,7 @@ import app.echostone.core.mesh.TransportKind
 import app.echostone.transport.Permissions
 import app.echostone.ui.art.Eyes
 import app.echostone.ui.art.Mouth
-import app.echostone.ui.art.StarrySky
+import app.echostone.ui.components.AppBackground
 import app.echostone.ui.art.face
 import app.echostone.ui.art.stone
 import app.echostone.ui.components.transportLabel
@@ -112,7 +112,7 @@ fun CallScreen(onClose: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(s.phase) { while (s.phase == CallPhase.ACTIVE) { now = System.currentTimeMillis(); delay(1000) } }
 
-    StarrySky {
+    AppBackground(rings = true) {
         // remote video fills the screen
         val r = remote
         if (s.phase == CallPhase.ACTIVE && s.remoteVideoOn && r != null) {

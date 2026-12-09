@@ -81,41 +81,40 @@ class ScreenshotTour {
     fun tour() {
         rule.mainClock.autoAdvance = false // animations (stars, fire) never stop; drive the clock by hand
         settle(2500)
-        tryStep("01") { shot("01_welcome_campfire") }
-        tryStep("02") { rule.onNodeWithText("CONTINUE").performClick().also { settle(1200) }; shot("02_welcome_echo") }
-        tryStep("03") { rule.onNodeWithText("CONTINUE").performClick().also { settle(1200) }; shot("03_welcome_fun") }
-        tryStep("04") { rule.onNodeWithText("CONTINUE").performClick().also { settle(1200) }; rule.onNodeWithText("Later").performClick().also { settle(1200) }; settle() }
+        tryStep("01") { shot("01_welcome") }
+        tryStep("02") { rule.onNodeWithText("Get started").performClick(); shot("02_permissions") }
+        tryStep("03") { rule.onNodeWithText("Later").performClick() }
         tryStep("05") {
-            rule.onNode(hasSetTextAction()).performTextInput("Sam").also { settle(800) }
-            shot("04_create_profile")
-            rule.onNodeWithText("Start").performClick().also { settle(1200) }
+            rule.onNode(hasSetTextAction()).performTextInput("Sam")
+            shot("03_create_profile")
+            rule.onNodeWithText("Start").performClick()
         }
         settle(4000)
         seedDemo()
         settle(3000)
-        tryStep("06") { shot("05_chats") }
-        tryStep("07") { rule.onNodeWithTag("tab_CAMPFIRE").performClick().also { settle(1200) }; shot("06_campfire_tab") }
-        tryStep("08") { rule.onNodeWithText("Join the fire").performClick().also { settle(1200) }; settle(2500); shot("07_campfire_chat") }
+        tryStep("06") { shot("04_messages") }
+        tryStep("07") { rule.onNodeWithTag("tab_CAMPFIRE").performClick().also { settle(1200) }; shot("05_campfire") }
+        tryStep("08") { rule.onNodeWithText("Join the fire").performClick().also { settle(1200) }; settle(2500); shot("06_campfire_chat") }
         tryStep("09") { back(); settle(); rule.onNodeWithTag("tab_CHATS").performClick().also { settle(1200) }; settle() }
-        tryStep("10") { rule.onAllNodesWithText("Lina").onFirst().performClick().also { settle(1200) }; settle(2500); shot("08_private_chat") }
-        tryStep("11") { rule.onNodeWithContentDescription("Stickers").performClick().also { settle(1200) }; shot("09_sticker_picker") }
+        tryStep("10") { rule.onAllNodesWithText("Lina").onFirst().performClick().also { settle(1200) }; settle(2500); shot("07_private_chat") }
+        tryStep("11") { rule.onNodeWithContentDescription("Stickers").performClick().also { settle(1200) }; shot("08_sticker_picker") }
         tryStep("12") { back(); settle(1500) }
-        tryStep("13") { rule.onNodeWithTag("tab_NEARBY").performClick().also { settle(1200) }; shot("10_nearby") }
-        tryStep("14") { rule.onNodeWithTag("tab_NETWORK").performClick().also { settle(1200) }; shot("11_network") }
-        tryStep("15") { rule.onNodeWithTag("tab_SETTINGS").performClick().also { settle(1200) }; shot("12_settings") }
-        tryStep("16") { rule.onNodeWithText("SOS").performClick().also { settle(1200) }; settle(2000); shot("13_emergency_sos") }
+        tryStep("13") { rule.onNodeWithTag("tab_NEARBY").performClick().also { settle(1200) }; shot("09_nearby") }
+        tryStep("14") { rule.onNodeWithTag("tab_NETWORK").performClick().also { settle(1200) }; shot("10_network") }
+        tryStep("15") { rule.onNodeWithTag("tab_SETTINGS").performClick().also { settle(1200) }; shot("11_settings") }
+        tryStep("16") { rule.onNodeWithTag("sos_button").performClick().also { settle(1200) }; settle(2000); shot("12_emergency_sos") }
         tryStep("17") { back(); settle() }
         tryStep("18") {
             container.calls.showForPreview(
                 CallState(CallPhase.INCOMING, demoIds["Lina"]!!.nodeId, "Lina", "00".repeat(16), videoCall = true, cameraOn = false,
                     transport = TransportKind.WIFI_DIRECT),
             )
-            settle(2500); shot("14_incoming_video_call")
+            settle(2500); shot("13_incoming_video_call")
             container.calls.showForPreview(
                 CallState(CallPhase.ACTIVE, demoIds["Lina"]!!.nodeId, "Lina", "00".repeat(16), videoCall = false, cameraOn = false,
                     startedAt = System.currentTimeMillis() - 83_000, transport = TransportKind.BLE),
             )
-            settle(2000); shot("15_voice_call")
+            settle(2000); shot("14_voice_call")
         }
     }
 

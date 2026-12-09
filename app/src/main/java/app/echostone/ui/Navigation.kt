@@ -2,6 +2,30 @@ package app.echostone.ui
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChatBubble
+import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Radar
+import androidx.compose.material.icons.filled.Sos
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import app.echostone.ui.components.FloatingNavBar
+import app.echostone.ui.components.NavItem
+import app.echostone.ui.components.RoundButton
+import app.echostone.ui.components.ScreenHeader
+import app.echostone.ui.components.glass
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -157,73 +181,62 @@ private fun MainNav(pendingRoute: MutableState<String?>) {
     }
 }
 
-private enum class Tab(val label: Int, val icon: ImageVector) {
-    CHATS(R.string.tab_chats, Icons.Filled.Chat),
-    CAMPFIRE(R.string.tab_campfire, Icons.Filled.LocalFireDepartment),
-    NEARBY(R.string.tab_nearby, Icons.Filled.People),
-    NETWORK(R.string.tab_network, Icons.Filled.AccountTree),
-    SETTINGS(R.string.tab_settings, Icons.Filled.Settings),
+private enum class Tab(val label: Int, val title: Int, val icon: ImageVector) {
+    CHATS(R.string.tab_chats, R.string.title_messages, Icons.Filled.ChatBubble),
+    CAMPFIRE(R.string.tab_campfire, R.string.tab_campfire, Icons.Filled.LocalFireDepartment),
+    NEARBY(R.string.tab_nearby, R.string.tab_nearby, Icons.Filled.Radar),
+    NETWORK(R.string.tab_network, R.string.tab_network, Icons.Filled.Hub),
+    SETTINGS(R.string.tab_settings, R.string.tab_settings, Icons.Filled.Person),
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeScaffold(nav: NavHostController) {
     val vm = appViewModel { HomeViewModel(it) }
     val header by vm.header.collectAsStateWithLifecycle()
-    val (connected, nearby, activeSos) = header
+    val (_, _, activeSos) = header
     var tab by rememberSaveable { mutableStateOf(Tab.CHATS) }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        app.echostone.ui.art.EchoLogo(30.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
-                        Spacer(Modifier.width(12.dp))
-                        Dot(if (connected > 0) Signal else MaterialTheme.colorScheme.outline)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            stringResource(R.string.header_counts, nearby, connected),
-                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+    var newMenu by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            ScreenHeader(
+                stringResource(tab.title),
+                left = {
+                    Box(Modifier.size(48.dp).glass(CircleShape), contentAlignment = Alignment.Center) { app.echostone.ui.art.EchoLogo(34.dp) }
                 },
-                actions = {
-                    FilledTonalButton(
-                        onClick = { nav.navigate(Routes.EMERGENCY) },
-                        colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = Emergency, contentColor = androidx.compose.ui.graphics.Color.White),
-                        modifier = Modifier.padding(end = 8.dp),
-                    ) {
-                        BadgedBox(badge = { if (activeSos > 0) Badge { Text("$activeSos") } }) {
-                            Icon(Icons.Filled.Warning, null, Modifier.size(18.dp))
+                right = {
+                    if (tab == Tab.CHATS) {
+                        Box {
+                            RoundButton(Icons.Filled.Add, stringResource(R.string.new_chat)) { newMenu = true }
+                            DropdownMenu(expanded = newMenu, onDismissRequest = { newMenu = false }) {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.add_contact)) }, leadingIcon = { Icon(Icons.Filled.PersonAdd, null) },
+                                    onClick = { newMenu = false; nav.navigate(Routes.ADD_CONTACT) })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.new_group)) }, leadingIcon = { Icon(Icons.Filled.GroupAdd, null) },
+                                    onClick = { newMenu = false; nav.navigate(Routes.NEW_GROUP) })
+                            }
                         }
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.sos))
+                    }
+                    RoundButton(Icons.Filled.Sos, stringResource(R.string.sos), tint = Color.White, dot = activeSos > 0,
+                        filled = Brush.linearGradient(listOf(Emergency, Color(0xFFFF7A59))), modifier = Modifier.testTag("sos_button")) {
+                        nav.navigate(Routes.EMERGENCY)
                     }
                 },
             )
-        },
-        bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(
-                        selected = tab == t, onClick = { tab = t },
-                        modifier = Modifier.testTag("tab_${t.name}"),
-                        icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label)) },
-                    )
+            val m = Modifier.weight(1f).fillMaxWidth().padding(bottom = 92.dp)
+            Box(m) {
+                when (tab) {
+                    Tab.CHATS -> ChatsScreen(Modifier, onOpen = { nav.navigate(Routes.chat(it)) })
+                    Tab.CAMPFIRE -> CampfireScreen(Modifier, onJoin = { nav.navigate(Routes.chat("g:" + app.echostone.core.protocol.Campfire.GROUP_ID.hex)) })
+                    Tab.NEARBY -> NearbyScreen(Modifier, onOpenChat = { nav.navigate(Routes.chat(it)) })
+                    Tab.NETWORK -> NetworkScreen(Modifier, onOpenMap = { nav.navigate(Routes.MAP) }, onOpenFiles = { nav.navigate(Routes.FILES) })
+                    Tab.SETTINGS -> SettingsScreen(Modifier, onEditProfile = { nav.navigate(Routes.PROFILE) })
                 }
             }
-        },
-    ) { padding ->
-        val m = Modifier.padding(padding)
-        when (tab) {
-            Tab.CHATS -> ChatsScreen(m, onOpen = { nav.navigate(Routes.chat(it)) }, onNewGroup = { nav.navigate(Routes.NEW_GROUP) }, onAddContact = { nav.navigate(Routes.ADD_CONTACT) })
-            Tab.CAMPFIRE -> CampfireScreen(m, onJoin = { nav.navigate(Routes.chat("g:" + app.echostone.core.protocol.Campfire.GROUP_ID.hex)) })
-            Tab.NEARBY -> NearbyScreen(m, onOpenChat = { nav.navigate(Routes.chat(it)) })
-            Tab.NETWORK -> NetworkScreen(m, onOpenMap = { nav.navigate(Routes.MAP) }, onOpenFiles = { nav.navigate(Routes.FILES) })
-            Tab.SETTINGS -> SettingsScreen(m, onEditProfile = { nav.navigate(Routes.PROFILE) })
         }
+        FloatingNavBar(
+            Tab.entries.map { NavItem(it.name, stringResource(it.label), it.icon) },
+            selected = tab.name, onSelect = { tab = Tab.valueOf(it) },
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp),
+        )
     }
 }
 
