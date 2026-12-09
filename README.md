@@ -9,6 +9,13 @@ Like a voice echoing through a cave, messages bounce stone to stone (phone to ph
 **Pebble** sticker pack (14 original stickers) · **nudges** · photos, video, files with resume ·
 **SOS** with GPS · mesh map · English / Français / العربية.
 
+**Team & fun:** message reactions and replies · status/mood · Pebble, Office and Outdoor sticker packs (animated) ·
+tic-tac-toe and rock-paper-scissors · polls · shared to-do lists · pinned announcements with read count ·
+team channels you join with a code.
+**Outdoor:** friends radar (opt-in live location, compass + distance) · meet-up points with a compass arrow ·
+check-in timer that alerts your crew · battery saver.
+**Security:** app lock (fingerprint/PIN) · QR-code contacts · disappearing messages · signed release builds.
+
 
 Decentralised, encrypted messaging for Android that works **with no internet, no mobile
 data, no Wi-Fi router and no server**. Phones talk directly over Bluetooth LE, Wi-Fi Direct

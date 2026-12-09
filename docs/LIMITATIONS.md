@@ -40,15 +40,23 @@ This document is deliberately blunt. Read it before relying on OFFGRID in a real
 * Wi-Fi Direct server socket binds all interfaces (port 47321); unauthenticated peers are dropped at the handshake.
 * No independent security audit has been performed.
 
+## Notes on the v1.1 features
+* **Database upgrades reset local data** (pre-1.0 setting `fallbackToDestructiveMigration`). Add real Room
+  migrations before a public release.
+* **Team channels** are protected only by name + join code: anyone who has both can read and post.
+* **Live location** is opt-in per chat and time-limited; positions travel like messages (encrypted in private
+  chats and groups, readable by everyone in the public Campfire).
+* **Check-in timer** runs inside the mesh service; if Android kills the app the alert is sent when it restarts.
+* **Announcement read counts** only count members who are your contacts (read receipts go back privately).
+* **Signed release builds** need the 4 signing secrets in GitHub (see docs/BUILD.md); without them CI builds debug only.
+
 ## Not yet implemented
-* QR-code contact exchange (contact codes are copy/paste/share text for now).
-* Read receipts and typing indicators.
+* Typing indicators.
 * Delivery receipts inside groups (group messages show "sent into mesh" only).
 * Routing optimisation beyond controlled flooding (e.g. spray-and-wait, link-state routes) — fine for
   hundreds of nodes, not tens of thousands.
 * BLE Coded PHY (long range) and BLE 5 extended advertising.
 * Message deletion for everyone, editing, reactions.
-* Disappearing messages.
 * Multi-device accounts / identity backup (by design there is no cloud; losing the phone loses the identity).
 * Thumbnails for videos; in-app video player (videos open in the system player).
 * Battery-adaptive scan duty cycling.

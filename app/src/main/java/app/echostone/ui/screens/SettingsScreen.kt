@@ -12,6 +12,7 @@ import android.os.Process
 import android.provider.Settings as AndroidSettings
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,7 +61,7 @@ fun SettingsScreen(modifier: Modifier, onEditProfile: () -> Unit, onMyQr: () -> 
             Text(s.displayName.ifBlank { stringResource(R.string.anonymous) }, style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.your_id, vm.nodeId.chunked(4).joinToString(" ")), style = MaterialTheme.typography.bodyMedium,
                 fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState())) {
                 OutlinedButton(onClick = onEditProfile) { Text(stringResource(R.string.edit)) }
                 OutlinedButton(onClick = onMyQr) { Text(stringResource(R.string.qr_short)) }
                 OutlinedButton(onClick = {

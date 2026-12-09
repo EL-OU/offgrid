@@ -74,3 +74,8 @@ and allow "Install unknown apps" for the app that opened it.
 | Wi-Fi Direct never links | Wi-Fi switched on; accept the system "invitation" dialog on the other phone; turn off hotspot |
 | Wi-Fi Aware "not supported" | Expected on phones without NAN hardware; BLE and Wi-Fi Direct still work |
 | Mesh stops in background | Battery optimisation (see step 4) |
+
+## Signed release builds on GitHub
+Add these 4 repository secrets once (GitHub → repo → Settings → Secrets and variables → Actions):
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Every push to `main` then also
+publishes `EchoStone-N-release.apk` (minified, signed) next to the debug APK on the Releases page.

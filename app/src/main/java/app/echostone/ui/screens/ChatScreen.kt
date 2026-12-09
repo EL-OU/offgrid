@@ -259,7 +259,7 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
                             MeetCard(mp, db?.let { formatDistance(it.first) }, db?.let { (it.second - (heading ?: 0f) + 360) % 360 }) { onOpenMeet(mp.id) }
                         }
                     }
-                    MessageKind.ANNOUNCEMENT -> Box(Modifier.padding(vertical = 4.dp)) {
+                    MessageKind.ANNOUNCEMENT -> if (m.id != pinned?.id) Box(Modifier.padding(vertical = 4.dp)) {
                         AnnouncementCard(m.text ?: "", reads[m.refId] ?: 0, m.outgoing, label)
                     }
                     MessageKind.TIMER -> Text(
