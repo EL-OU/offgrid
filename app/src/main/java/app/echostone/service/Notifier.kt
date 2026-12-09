@@ -61,6 +61,9 @@ class Notifier(private val context: Context) {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openApp(null, 1))
+            .addAction(0, context.getString(R.string.service_stop), android.app.PendingIntent.getService(
+                context, 7, android.content.Intent(context, MeshService::class.java).setAction(MeshService.ACTION_STOP),
+                android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT))
             .build()
 
     fun updateService(nearby: Int, connected: Int) {

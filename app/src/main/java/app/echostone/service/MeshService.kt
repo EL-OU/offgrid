@@ -68,7 +68,7 @@ class MeshService : LifecycleService() {
     }
 
     companion object {
-        private const val ACTION_STOP = "app.echostone.STOP"
+        const val ACTION_STOP = "app.echostone.STOP"
         private const val ACTION_RESTART_RADIOS = "app.echostone.RESTART_RADIOS"
 
         fun start(context: Context) {

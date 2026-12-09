@@ -259,6 +259,7 @@
     <string name="scan_qr">Scan QR code</string>
     <string name="scan_qr_help">Point at a teammate\'s Echo Stone QR code.</string>
     <string name="send">Send</string>
+    <string name="service_stop">Stop</string>
     <string name="service_text">%1$d nearby · %2$d connected</string>
     <string name="service_title">Echo Stone mesh is active</string>
     <string name="share">Share</string>

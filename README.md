@@ -53,3 +53,7 @@ grant the permissions, and they will find each other within ~10–30 s.
 
 See **docs/BUILD.md** for release signing, and **docs/TESTING.md** for the physical multi-device
 test plan. **docs/LIMITATIONS.md** lists what is not implemented yet and what was not verified.
+
+
+## Publishing on Google Play
+See [docs/PLAY_STORE.md](docs/PLAY_STORE.md) for the step-by-step checklist, form answers and store assets (`store/`). Privacy policy: [docs/privacy.html](https://el-ou.github.io/offgrid/privacy.html).

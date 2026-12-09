@@ -255,6 +255,7 @@
     <string name="scan_qr">Scanner un QR</string>
     <string name="scan_qr_help">Visez le code QR Echo Stone d’un coéquipier.</string>
     <string name="send">Envoyer</string>
+    <string name="service_stop">Arrêter</string>
     <string name="service_text">%1$d à proximité · %2$d connectés</string>
     <string name="service_title">Le réseau Echo Stone est actif</string>
     <string name="share">Partager</string>

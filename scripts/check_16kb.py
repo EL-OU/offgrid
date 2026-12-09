@@ -42,7 +42,7 @@ def main(path):
                 data_off = info.header_offset + 30 + n + m
                 if data_off % PAGE:
                     bad.append(f"{name}: zip offset {data_off} not 16 KB aligned")
-            print(f"ok? {name}  aligns={sorted(set(aligns))}")
+            print(f"{name}  aligns={sorted(set(aligns))}")
     if bad:
         print("\n16 KB page-size check FAILED:\n  " + "\n  ".join(bad)); sys.exit(1)
     print("\n16 KB page-size check passed.")

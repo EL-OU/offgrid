@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo Stone – Privacy Policy</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#0b0f1f; color:#e9e6f7; margin:0; line-height:1.6; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 80px; }
+  h1 { color:#ffc83d; margin-bottom: 4px; }
+  h2 { color:#b7ace6; margin-top: 34px; }
+  .muted { color:#9a95b8; }
+  table { border-collapse: collapse; width:100%; margin: 12px 0; }
+  td, th { border:1px solid #2c2850; padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#17142e; }
+  a { color:#ffc83d; }
+</style>
+</head>
+<body>
+<main>
+<h1>Echo Stone – Privacy Policy</h1>
+<p class="muted">Last updated: 9 December 2026 · Applies to the Echo Stone Android app (package <code>app.echostone</code>).</p>
+
+<p>Echo Stone lets phones that are close to each other chat, call and share files over Bluetooth and Wi-Fi, without the internet. <strong>We (the developer) run no servers, and the app never sends your data to us or to any company.</strong> There are no accounts, no ads, no analytics and no tracking SDKs.</p>
+
+<h2>1. Data that stays on your phone</h2>
+<p>Your profile (display name, avatar, status), contacts, messages, files, call history and settings are stored only on your device, in a database encrypted with SQLCipher. The encryption key is protected by the Android Keystore. Uninstalling the app deletes all of it. App backups are disabled, so this data is not copied to cloud backups.</p>
+
+<h2>2. Data your phone sends to nearby phones</h2>
+<p>Echo Stone works by passing messages directly between phones within radio range (and, through them, to phones further away). What other people's phones can see:</p>
+<table>
+<tr><th>Data</th><th>Who can read it</th><th>When</th></tr>
+<tr><td>Private messages, files, group and team channel messages, voice and video calls</td><td>Only the people you send them to. They are end-to-end encrypted (X25519 + AES-256-GCM); phones that relay them cannot read them.</td><td>When you send them.</td></tr>
+<tr><td>Display name, status/mood, avatar style and public key</td><td>Any Echo Stone user within range.</td><td>While the app is running, so nearby people can find you.</td></tr>
+<tr><td>Campfire messages</td><td>Any Echo Stone user within range (it is a public channel, like a walkie-talkie).</td><td>Only when you post there.</td></tr>
+<tr><td>Your location</td><td>For SOS: everyone in range. For “share location”, meet-up points and the friends radar: only the chat you share it with (encrypted).</td><td>Only when you send an SOS or choose to share it.</td></tr>
+</table>
+<p>Messages waiting for delivery are kept (encrypted, for private messages) on relaying phones until they are delivered or expire.</p>
+
+<h2>3. Permissions and why we ask for them</h2>
+<ul>
+<li><strong>Nearby devices (Bluetooth, Wi-Fi)</strong> – to find and connect to other phones. Bluetooth scanning is not used to work out your location.</li>
+<li><strong>Location</strong> – Android requires it for Wi-Fi Direct / Wi-Fi Aware on some versions; also used for SOS, location sharing and the friends radar when you use them.</li>
+<li><strong>Microphone and camera</strong> – only for voice notes, walkie-talkie, calls, video calls and scanning QR codes.</li>
+<li><strong>Notifications and full-screen notifications</strong> – to show new messages, SOS alerts and incoming calls.</li>
+<li><strong>Foreground service</strong> – keeps the mesh connection running so messages can arrive and be relayed.</li>
+<li><strong>Internet</strong> – Android needs this permission to open local network sockets between phones over Wi-Fi Direct / Wi-Fi Aware. Echo Stone does not connect to the internet.</li>
+</ul>
+
+<h2>4. Sharing, selling and advertising</h2>
+<p>We do not sell, rent or share any personal data. We don't receive any personal data in the first place.</p>
+
+<h2>5. Children</h2>
+<p>Echo Stone is not directed at children under 13.</p>
+
+<h2>6. Your choices</h2>
+<p>You can edit your profile, delete chats and files, turn on disappearing messages and app lock, or delete everything by clearing the app's data or uninstalling it. Because we hold no data about you, there is nothing for us to export or delete on our side.</p>
+
+<h2>7. Changes</h2>
+<p>If this policy changes, we will update this page and the date above.</p>
+
+<h2>8. Contact</h2>
+<p>Questions: open an issue at <a href="https://github.com/EL-OU/offgrid/issues">github.com/EL-OU/offgrid/issues</a> or email the address listed on the app's Google Play page.</p>
+</main>
+</body>
+</html>
