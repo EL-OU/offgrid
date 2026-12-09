@@ -117,6 +117,21 @@ class ScreenshotTour {
         tryStep("15") { rule.onNodeWithTag("tab_SETTINGS").performClick().also { settle(1200) }; shot("11_settings") }
         tryStep("16") { rule.onNodeWithTag("sos_button").performClick().also { settle(1200) }; settle(2000); shot("12_emergency_sos") }
         tryStep("17") { back(); settle() }
+        tryStep("20") {
+            rule.onNodeWithTag("tab_CHATS").performClick().also { settle(1200) }
+            rule.onAllNodesWithText("Basecamp crew").onFirst().performClick().also { settle(1200) }; settle(2500); shot("15_team_features")
+            back(); settle(1500)
+        }
+        tryStep("21") { rule.onNodeWithTag("tab_NEARBY").performClick().also { settle(1200) }; rule.onNodeWithText("Outdoor tools").performClick().also { settle(1500) }; shot("16_outdoor_tools") }
+        tryStep("22") { rule.onNodeWithText("Friends radar").performClick().also { settle(1500) }; settle(4000); shot("17_friends_radar"); back(); settle() }
+        tryStep("23") { rule.onNodeWithText("Check-in timer").performClick().also { settle(1500) }; shot("18_checkin_timer"); back(); settle(); back(); settle() }
+        tryStep("24") { rule.onNodeWithTag("tab_SETTINGS").performClick().also { settle(1200) }; rule.onNodeWithText("QR").performClick().also { settle(1500) }; shot("19_my_qr"); back(); settle() }
+        tryStep("25") {
+            rule.onNodeWithTag("tab_CHATS").performClick().also { settle(1200) }
+            rule.onNodeWithContentDescription("New").performClick().also { settle(1200) }
+            rule.onNodeWithText("Team channels").performClick().also { settle(1500) }
+            shot("20_team_channels"); back(); settle()
+        }
         tryStep("18") {
             container.calls.showForPreview(
                 CallState(CallPhase.INCOMING, demoIds["Lina"]!!.nodeId, "Lina", "00".repeat(16), videoCall = true, cameraOn = false,
@@ -180,6 +195,30 @@ class ScreenshotTour {
         db.messages().insert(msg(ConversationIds.group(crew), demoIds["Omar"]!!.nodeId.hex, false, MessageKind.TEXT, "Trail starts at 7am sharp"))
         t = now - 150 * 60_000
         db.messages().insert(msg(ConversationIds.direct(demoIds["Yassine"]!!.nodeId), demoIds["Yassine"]!!.nodeId.hex, false, MessageKind.STICKER, "pebble_meeting"))
+        // ---- feature demo data ----
+        val f = db.features()
+        val lid = "demo-lina-1"
+        db.messages().insert(MessageEntity(lid, dm, lina.hex, false, MessageKind.TEXT, "Anyone seen my blue jacket?", null, MessageStatus.RECEIVED, now - 5 * 60_000, 1, read = true))
+        f.react(app.echostone.data.db.ReactionEntity(lid, me, "😂")); f.react(app.echostone.data.db.ReactionEntity(lid, demoIds["Nora"]!!.nodeId.hex, "😂"))
+        db.messages().insert(MessageEntity("demo-reply-1", dm, me, true, MessageKind.TEXT, "It's in my tent!", null, MessageStatus.DELIVERED, now - 4 * 60_000,
+            read = true, replyToId = lid, replyPreview = "Anyone seen my blue jacket?"))
+        f.upsertGame(app.echostone.data.db.GameEntity("demo-game", dm, "ttt", "XO.X.O...", 4, me, now))
+        db.messages().insert(MessageEntity("demo-game-msg", dm, me, true, MessageKind.GAME, "ttt", null, MessageStatus.DELIVERED, now - 3 * 60_000, read = true, refId = "demo-game"))
+        val crewCid = ConversationIds.group(crew)
+        db.messages().insert(MessageEntity("demo-ann", crewCid, me, true, MessageKind.ANNOUNCEMENT, "Storm expected after 6 pm — everyone back at base camp by 5:30 please 🙏",
+            null, MessageStatus.SENT, now - 80 * 60_000, read = true, refId = "ann1"))
+        listOf("Lina", "Nora", "Omar").forEach { f.markRead(app.echostone.data.db.AnnouncementReadEntity("ann1", demoIds[it]!!.nodeId.hex)) }
+        f.upsertPoll(app.echostone.data.db.PollEntity("poll1", crewCid, "Dinner tonight?", "[\"Tajine 🍲\",\"Pasta 🍝\",\"Grill 🔥\"]", me, now))
+        db.messages().insert(MessageEntity("demo-poll", crewCid, demoIds["Nora"]!!.nodeId.hex, false, MessageKind.POLL, "Dinner tonight?", null, MessageStatus.RECEIVED, now - 30 * 60_000, read = true, refId = "poll1"))
+        listOf("Lina" to 0, "Nora" to 0, "Omar" to 2, "Yassine" to 1).forEach { (n, o) -> f.vote(app.echostone.data.db.VoteEntity("poll1", demoIds[n]!!.nodeId.hex, o)) }
+        f.upsertTodo(app.echostone.data.db.TodoEntity("todo1", crewCid, "Camp setup",
+            "[{\"id\":\"a\",\"t\":\"Pitch tents\",\"d\":true},{\"id\":\"b\",\"t\":\"Fetch water\",\"d\":true},{\"id\":\"c\",\"t\":\"Collect firewood\",\"d\":false}]", now))
+        db.messages().insert(MessageEntity("demo-todo", crewCid, me, true, MessageKind.TODO, "Camp setup", null, MessageStatus.SENT, now - 20 * 60_000, read = true, refId = "todo1"))
+        val base = 35.0110 to -5.3700
+        listOf(Triple("Lina", 0.0021, 0.0009), Triple("Nora", -0.0012, 0.0031), Triple("Omar", 0.0007, -0.0026)).forEach { (n, dla, dlo) ->
+            f.upsertLocation(app.echostone.data.db.LocationEntity(demoIds[n]!!.nodeId.hex, base.first + dla, base.second + dlo, 6f, now - 2 * 60_000))
+        }
+        container.settings.update { it.copy(status = "🏕 At camp") }
         db.sos().insert(SosEntity("demo-sos", demoIds["Nora"]!!.nodeId.hex, "Nora", "Twisted ankle near the waterfall, need help",
             35.0123, -5.3712, 8f, 41, now - 6 * 60_000, 3, outgoing = false))
     }
