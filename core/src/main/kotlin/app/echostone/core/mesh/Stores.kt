@@ -38,6 +38,7 @@ data class KnownNode(
     val neighbors: List<NodeId> = emptyList(),
     val hops: Int = 0,
     val blocked: Boolean = false,
+    val status: String? = null,
 ) {
     val nodeId: NodeId get() = identity.nodeId
 }

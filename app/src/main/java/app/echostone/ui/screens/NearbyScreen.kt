@@ -3,6 +3,8 @@ package app.echostone.ui.screens
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,7 +46,7 @@ import app.echostone.ui.vm.NearbyViewModel
 import app.echostone.ui.vm.appViewModel
 
 @Composable
-fun NearbyScreen(modifier: Modifier, onOpenChat: (String) -> Unit) {
+fun NearbyScreen(modifier: Modifier, onOpenChat: (String) -> Unit, onOutdoor: () -> Unit = {}) {
     val vm = appViewModel { NearbyViewModel(it) }
     val context = LocalContext.current
     val neighbors by vm.neighbors.collectAsStateWithLifecycle()
@@ -55,6 +57,20 @@ fun NearbyScreen(modifier: Modifier, onOpenChat: (String) -> Unit) {
     val ble = statuses.firstOrNull { it.kind == TransportKind.BLE }
 
     LazyColumn(modifier.fillMaxSize()) {
+        item {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+                    .background(app.echostone.ui.theme.AccentGradient).clickable(onClick = onOutdoor).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("🧭", style = MaterialTheme.typography.headlineSmall)
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text(stringResource(R.string.outdoor_tools), style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White)
+                    Text(stringResource(R.string.outdoor_tools_sub), style = MaterialTheme.typography.bodyMedium, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))
+                }
+                Text("›", style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color.White)
+            }
+        }
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatTile("${maxOf(nearby, neighbors.size)}", stringResource(R.string.stat_nearby), Modifier.weight(1f))
@@ -102,7 +118,7 @@ fun NearbyScreen(modifier: Modifier, onOpenChat: (String) -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(label, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        n.transports.map { transportLabel(it) }.joinToString(" + ") +
+                        (n.status?.let { "$it · " } ?: "") + n.transports.map { transportLabel(it) }.joinToString(" + ") +
                             (n.rttMs?.let { " · $it ms" } ?: "") + (n.rssi?.let { " · $it dBm" } ?: ""),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -125,7 +141,7 @@ fun NearbyScreen(modifier: Modifier, onOpenChat: (String) -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(label, style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.hops_seen, n.hops, relativeTime(n.lastSeen)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text((n.status?.let { "$it · " } ?: "") + stringResource(R.string.hops_seen, n.hops, relativeTime(n.lastSeen)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Dot(Amber)
                 }

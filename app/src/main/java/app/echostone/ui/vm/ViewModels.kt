@@ -115,6 +115,39 @@ class ChatViewModel(private val c: AppContainer, val conversationId: String) : V
         if (send && f != null) viewModelScope.launch { repo.sendVoice(conversationId, f) } else f?.delete()
     }
 
+    // ---- team & outdoor features ----
+    private val f = repo.features
+    private val fdao = c.db.features()
+    val myId = c.identity.nodeId.hex
+    val reactions = state(fdao.observeReactions(conversationId).map { l -> l.groupBy { it.messageId } }, emptyMap())
+    val polls = state(fdao.observePolls(conversationId).map { l -> l.associateBy { it.pollId } }, emptyMap())
+    val votes = state(fdao.observeVotes(conversationId).map { l -> l.groupBy { it.pollId } }, emptyMap())
+    val todos = state(fdao.observeTodos(conversationId).map { l -> l.associateBy { it.listId } }, emptyMap())
+    val games = state(fdao.observeGames(conversationId).map { l -> l.associateBy { it.gameId } }, emptyMap())
+    val meets = state(fdao.observeMeets(conversationId).map { l -> l.associateBy { it.id } }, emptyMap())
+    val reads = state(fdao.observeReads(conversationId).map { l -> l.groupBy { it.announcementId }.mapValues { it.value.size } }, emptyMap())
+    val convSetting = state(fdao.observeSetting(conversationId), null)
+
+    fun react(messageId: String, emoji: String) = viewModelScope.launch { f.react(conversationId, messageId, emoji) }
+    fun reply(text: String, target: app.echostone.data.db.MessageEntity) = viewModelScope.launch { f.reply(conversationId, text, target) }
+    fun deleteForMe(id: String) = viewModelScope.launch { f.deleteForMe(id) }
+    fun createPoll(q: String, opts: List<String>) = viewModelScope.launch { f.createPoll(conversationId, q, opts) }
+    fun vote(pollId: String, option: Int) = viewModelScope.launch { f.vote(conversationId, pollId, option) }
+    fun createTodo(title: String) = viewModelScope.launch { f.createTodo(conversationId, title) }
+    fun toggleTodo(listId: String, itemId: String) = viewModelScope.launch {
+        f.editTodo(conversationId, listId) { items -> val i = items.indexOfFirst { it.id == itemId }; if (i >= 0) items[i] = items[i].copy(done = !items[i].done) }
+    }
+    fun addTodo(listId: String, text: String) = viewModelScope.launch { f.editTodo(conversationId, listId) { it.add(f.newTodoItem(text)) } }
+    fun startGame(type: String) = viewModelScope.launch { f.startGame(conversationId, type) }
+    fun playCell(gameId: String, cell: Int) = viewModelScope.launch { f.playTicTacToe(conversationId, gameId, cell) }
+    fun playRps(gameId: String, choice: Char) = viewModelScope.launch { f.playRps(conversationId, gameId, choice) }
+    fun dropMeet(label: String) = viewModelScope.launch {
+        if (!f.dropMeetPoint(conversationId, label, null)) _toast.tryEmit(app.echostone.R.string.need_gps)
+    }
+    fun shareLocation(minutes: Int) = viewModelScope.launch { f.setLocationSharing(conversationId, minutes) }
+    fun announce(text: String) = viewModelScope.launch { f.announce(conversationId, text) }
+    fun setDisappearing(seconds: Long) = viewModelScope.launch { f.setDisappearing(conversationId, seconds) }
+
     fun sendSticker(id: String) = viewModelScope.launch { repo.sendSticker(conversationId, id) }
     fun nudge() = viewModelScope.launch { repo.sendNudge(conversationId) }
 

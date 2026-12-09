@@ -76,6 +76,9 @@ class BleTransport(
     private var advertiseCallback: AdvertiseCallback? = null
     private var scanCallback: ScanCallback? = null
     @Volatile private var wanted = false
+    /** Battery saver: slower scanning/advertising (finds people a bit later, uses much less power). */
+    @Volatile var lowPower = false
+        set(v) { if (field != v) { field = v; if (wanted) { stopRadio(); startRadio() } } }
     private var receiverRegistered = false
 
     private val stateReceiver = object : BroadcastReceiver() {
@@ -154,7 +157,7 @@ class BleTransport(
         val advertiser = a.bluetoothLeAdvertiser ?: return false
         advertiseCallback?.let { runCatching { advertiser.stopAdvertising(it) } }
         val settings = AdvertiseSettings.Builder()
-            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
+            .setAdvertiseMode(if (lowPower) AdvertiseSettings.ADVERTISE_MODE_LOW_POWER else AdvertiseSettings.ADVERTISE_MODE_BALANCED)
             .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
             .setConnectable(true)
             .setTimeout(0)
@@ -190,7 +193,7 @@ class BleTransport(
         }
         scanCallback = cb
         val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid(SERVICE_UUID)).build()
-        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_BALANCED).build()
+        val settings = ScanSettings.Builder().setScanMode(if (lowPower) ScanSettings.SCAN_MODE_LOW_POWER else ScanSettings.SCAN_MODE_BALANCED).build()
         scanner.startScan(listOf(filter), settings, cb)
     }
 

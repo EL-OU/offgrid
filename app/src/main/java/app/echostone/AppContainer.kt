@@ -82,6 +82,7 @@ class AppContainer(val app: Application) {
         mesh.displayName = s.displayName.ifBlank { null }
         mesh.anonymous = s.anonymous
         mesh.relayEnabled = s.relayForOthers
+        mesh.status = s.status.ifBlank { null }
     }
 
     /** Called by MeshService. Order matters: subscribe to events before radios produce links. */

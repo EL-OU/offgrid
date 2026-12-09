@@ -17,6 +17,9 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Sos
+import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.filled.QrCodeScanner
+import kotlinx.coroutines.launch
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.graphics.Brush
@@ -112,6 +115,14 @@ object Routes {
     const val EMERGENCY = "emergency"
     const val PROFILE = "profile"
     const val CALL = "call"
+    const val CHANNEL = "channel"
+    const val OUTDOOR = "outdoor"
+    const val RADAR = "radar"
+    const val CHECKIN = "checkin"
+    const val MEET = "meet/{id}"
+    const val MY_QR = "myqr"
+    const val SCAN_QR = "scanqr"
+    fun meet(id: String) = "meet/$id"
     fun chat(cid: String) = "chat/${Uri.encode(cid)}"
     fun contact(id: String) = "contact/$id"
 }
@@ -135,7 +146,8 @@ fun EchoRoot(pendingRoute: MutableState<String?>) {
             PermissionScreen(missing = missing, onGrant = { launcher.launch(Permissions.required().toTypedArray()) })
         else -> {
             LaunchedEffect(Unit) { MeshService.start(context) }
-            MainNav(pendingRoute)
+            val locked by app.echostone.ui.features.AppLock.locked.collectAsStateWithLifecycle()
+            if (locked && settings.appLock) app.echostone.ui.features.LockScreen() else MainNav(pendingRoute)
         }
     }
 }
@@ -151,6 +163,7 @@ private fun MainNav(pendingRoute: MutableState<String?>) {
             r == "emergency" -> nav.navigate(Routes.EMERGENCY)
             r == "nearby" -> nav.navigate(Routes.HOME)
             r == "call" -> nav.navigate(Routes.CALL) { launchSingleTop = true }
+            r == "checkin" -> nav.navigate(Routes.CHECKIN)
         }
     }
     // Any ringing call (incoming or outgoing) opens the call screen.
@@ -166,12 +179,33 @@ private fun MainNav(pendingRoute: MutableState<String?>) {
         composable(Routes.HOME) { HomeScaffold(nav) }
         composable(Routes.CHAT, arguments = listOf(navArgument("cid") { type = NavType.StringType })) { entry ->
             val cid = Uri.decode(entry.arguments?.getString("cid") ?: return@composable)
-            ChatScreen(cid, onBack = { nav.popBackStack() }, onOpenContact = { nav.navigate(Routes.contact(it)) })
+            ChatScreen(cid, onBack = { nav.popBackStack() }, onOpenContact = { nav.navigate(Routes.contact(it)) }, onOpenMeet = { nav.navigate(Routes.meet(it)) })
         }
         composable(Routes.CONTACT) { entry ->
             ContactScreen(entry.arguments?.getString("nodeId") ?: return@composable, onBack = { nav.popBackStack() })
         }
-        composable(Routes.ADD_CONTACT) { AddContactScreen(onBack = { nav.popBackStack() }, onAdded = { nav.popBackStack(); nav.navigate(Routes.chat(it)) }) }
+        composable(Routes.ADD_CONTACT) {
+            AddContactScreen(onBack = { nav.popBackStack() }, onAdded = { nav.popBackStack(); nav.navigate(Routes.chat(it)) }, onScan = { nav.navigate(Routes.SCAN_QR) })
+        }
+        composable(Routes.CHANNEL) { app.echostone.ui.features.ChannelScreen(onBack = { nav.popBackStack() }, onOpen = { nav.popBackStack(); nav.navigate(Routes.chat(it)) }) }
+        composable(Routes.OUTDOOR) {
+            app.echostone.ui.features.OutdoorHubScreen(onBack = { nav.popBackStack() }, onRadar = { nav.navigate(Routes.RADAR) }, onCheckIn = { nav.navigate(Routes.CHECKIN) })
+        }
+        composable(Routes.RADAR) { app.echostone.ui.features.RadarScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.CHECKIN) { app.echostone.ui.features.CheckInScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.MEET) { e -> app.echostone.ui.features.MeetScreen(e.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
+        composable(Routes.MY_QR) { app.echostone.ui.features.MyQrScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.SCAN_QR) {
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            val container = (LocalContext.current.applicationContext as EchoStoneApp).container
+            app.echostone.ui.features.ScanQrScreen(onBack = { nav.popBackStack() }, onScanned = { code ->
+                scope.launch {
+                    val cid = container.repository.addContactFromCode(code, null)
+                    nav.popBackStack(Routes.HOME, false)
+                    if (cid != null) nav.navigate(Routes.chat(cid))
+                }
+            })
+        }
         composable(Routes.NEW_GROUP) { NewGroupScreen(onBack = { nav.popBackStack() }, onCreated = { nav.popBackStack(); nav.navigate(Routes.chat(it)) }) }
         composable(Routes.MAP) { MeshMapScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.FILES) { FilesScreen(onBack = { nav.popBackStack() }) }
@@ -212,6 +246,10 @@ private fun HomeScaffold(nav: NavHostController) {
                                     onClick = { newMenu = false; nav.navigate(Routes.ADD_CONTACT) })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.new_group)) }, leadingIcon = { Icon(Icons.Filled.GroupAdd, null) },
                                     onClick = { newMenu = false; nav.navigate(Routes.NEW_GROUP) })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.channels)) }, leadingIcon = { Icon(Icons.Filled.Tag, null) },
+                                    onClick = { newMenu = false; nav.navigate(Routes.CHANNEL) })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.scan_qr)) }, leadingIcon = { Icon(Icons.Filled.QrCodeScanner, null) },
+                                    onClick = { newMenu = false; nav.navigate(Routes.SCAN_QR) })
                             }
                         }
                     }
@@ -226,9 +264,10 @@ private fun HomeScaffold(nav: NavHostController) {
                 when (tab) {
                     Tab.CHATS -> ChatsScreen(Modifier, onOpen = { nav.navigate(Routes.chat(it)) })
                     Tab.CAMPFIRE -> CampfireScreen(Modifier, onJoin = { nav.navigate(Routes.chat("g:" + app.echostone.core.protocol.Campfire.GROUP_ID.hex)) })
-                    Tab.NEARBY -> NearbyScreen(Modifier, onOpenChat = { nav.navigate(Routes.chat(it)) })
+                    Tab.NEARBY -> NearbyScreen(Modifier, onOpenChat = { nav.navigate(Routes.chat(it)) }, onOutdoor = { nav.navigate(Routes.OUTDOOR) })
                     Tab.NETWORK -> NetworkScreen(Modifier, onOpenMap = { nav.navigate(Routes.MAP) }, onOpenFiles = { nav.navigate(Routes.FILES) })
-                    Tab.SETTINGS -> SettingsScreen(Modifier, onEditProfile = { nav.navigate(Routes.PROFILE) })
+                    Tab.SETTINGS -> SettingsScreen(Modifier, onEditProfile = { nav.navigate(Routes.PROFILE) }, onMyQr = { nav.navigate(Routes.MY_QR) },
+                        onOutdoor = { nav.navigate(Routes.OUTDOOR) })
                 }
             }
         }

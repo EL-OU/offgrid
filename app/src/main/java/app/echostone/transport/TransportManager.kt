@@ -36,6 +36,7 @@ class TransportManager(context: Context, private val mesh: MeshNode, private val
     fun applySettings() {
         if (!running) return
         val s = settings.current
+        ble.lowPower = s.batterySaver
         toggle(ble, s.bleEnabled); toggle(wifiDirect, s.wifiDirectEnabled); toggle(wifiAware, s.wifiAwareEnabled)
         var caps = if (s.relayForOthers) Capabilities.RELAY else 0
         if (s.bleEnabled) caps = caps or Capabilities.BLE

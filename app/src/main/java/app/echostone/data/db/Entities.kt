@@ -22,6 +22,7 @@ data class ContactEntity(
     val hops: Int,
     val neighborsCsv: String = "",
     val createdAt: Long = System.currentTimeMillis(),
+    val status: String? = null,
 )
 
 object MessageStatus {
@@ -38,6 +39,12 @@ object MessageKind {
     const val SYSTEM = 2
     const val STICKER = 3   // text = sticker id
     const val NUDGE = 4
+    const val POLL = 5          // refId = pollId
+    const val TODO = 6          // refId = listId
+    const val GAME = 7          // refId = gameId
+    const val MEET = 8          // refId = meet point id
+    const val ANNOUNCEMENT = 9  // refId = announcement id, text = body
+    const val TIMER = 10        // text = seconds (disappearing messages changed)
 }
 
 @Entity(
@@ -58,6 +65,9 @@ data class MessageEntity(
     val createdAt: Long,
     val hops: Int = 0,
     val read: Boolean = false,
+    val replyToId: String? = null,
+    val replyPreview: String? = null,
+    val refId: String? = null,
 )
 
 @Entity(tableName = "groups")
@@ -141,4 +151,40 @@ data class SosEntity(
     val hops: Int,
     val outgoing: Boolean,
     val dismissed: Boolean = false,
+)
+
+// ------------------------------------------------------------------ team & outdoor features
+
+@Entity(tableName = "reactions", primaryKeys = ["messageId", "nodeId"], indices = [Index("messageId")])
+data class ReactionEntity(val messageId: String, val nodeId: String, val emoji: String)
+
+@Entity(tableName = "polls")
+data class PollEntity(@PrimaryKey val pollId: String, val conversationId: String, val question: String, val optionsJson: String, val creator: String, val createdAt: Long)
+
+@Entity(tableName = "votes", primaryKeys = ["pollId", "nodeId"], indices = [Index("pollId")])
+data class VoteEntity(val pollId: String, val nodeId: String, val option: Int)
+
+@Entity(tableName = "todos")
+data class TodoEntity(@PrimaryKey val listId: String, val conversationId: String, val title: String, val itemsJson: String, val updatedAt: Long)
+
+@Entity(tableName = "games")
+data class GameEntity(@PrimaryKey val gameId: String, val conversationId: String, val type: String, val state: String, val seq: Int, val creator: String, val updatedAt: Long)
+
+@Entity(tableName = "meet_points")
+data class MeetPointEntity(@PrimaryKey val id: String, val conversationId: String, val label: String, val latitude: Double, val longitude: Double,
+                           val meetAt: Long?, val creator: String, val createdAt: Long)
+
+/** Last position each friend chose to share (opt-in), for the friends radar. */
+@Entity(tableName = "locations")
+data class LocationEntity(@PrimaryKey val nodeId: String, val latitude: Double, val longitude: Double, val accuracy: Float, val at: Long)
+
+@Entity(tableName = "announcement_reads", primaryKeys = ["announcementId", "nodeId"])
+data class AnnouncementReadEntity(val announcementId: String, val nodeId: String)
+
+@Entity(tableName = "conv_settings")
+data class ConversationSettingEntity(
+    @PrimaryKey val conversationId: String,
+    val disappearSeconds: Long = 0,
+    /** Until when this phone shares its position into this conversation (0 = not sharing). */
+    val shareLocationUntil: Long = 0,
 )

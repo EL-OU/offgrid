@@ -48,7 +48,7 @@ import app.echostone.ui.vm.appViewModel
 import kotlin.system.exitProcess
 
 @Composable
-fun SettingsScreen(modifier: Modifier, onEditProfile: () -> Unit) {
+fun SettingsScreen(modifier: Modifier, onEditProfile: () -> Unit, onMyQr: () -> Unit = {}, onOutdoor: () -> Unit = {}) {
     val vm = appViewModel { SettingsViewModel(it) }
     val s by vm.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -62,6 +62,7 @@ fun SettingsScreen(modifier: Modifier, onEditProfile: () -> Unit) {
                 fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                 OutlinedButton(onClick = onEditProfile) { Text(stringResource(R.string.edit)) }
+                OutlinedButton(onClick = onMyQr) { Text(stringResource(R.string.qr_short)) }
                 OutlinedButton(onClick = {
                     val cm = context.getSystemService(ClipboardManager::class.java)
                     cm.setPrimaryClip(ClipData.newPlainText("Echo Stone contact", vm.contactCode))
@@ -73,7 +74,23 @@ fun SettingsScreen(modifier: Modifier, onEditProfile: () -> Unit) {
             }
         }
 
+        SectionHeader(stringResource(R.string.status_title))
+        androidx.compose.foundation.lazy.LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val presets = listOf(R.string.status_camp, R.string.status_trail, R.string.status_meeting, R.string.status_break, R.string.status_sleeping, R.string.status_help)
+            items(presets.size + 1) { i ->
+                val label = if (i < presets.size) stringResource(presets[i]) else stringResource(R.string.status_clear)
+                val value = if (i < presets.size) label else ""
+                androidx.compose.material3.FilterChip(selected = s.status == value && value.isNotEmpty(), onClick = { vm.update { it.copy(status = value) } },
+                    label = { Text(label) })
+            }
+        }
+
         SectionHeader(stringResource(R.string.privacy))
+        val activity = context as androidx.fragment.app.FragmentActivity
+        ToggleRow(R.string.app_lock, R.string.app_lock_desc, s.appLock) { v ->
+            if (v) app.echostone.ui.features.enableAppLock(activity) { vm.update { it.copy(appLock = true) } } else vm.update { it.copy(appLock = false) }
+        }
         ToggleRow(R.string.anonymous_mode, R.string.anonymous_mode_desc, s.anonymous) { v -> vm.update { it.copy(anonymous = v) } }
         ToggleRow(R.string.ask_before_connecting, R.string.ask_before_connecting_desc, s.askBeforeConnecting) { v -> vm.update { it.copy(askBeforeConnecting = v) } }
         ToggleRow(R.string.relay_for_others, R.string.relay_for_others_desc, s.relayForOthers) { v -> vm.update { it.copy(relayForOthers = v) } }
@@ -83,6 +100,11 @@ fun SettingsScreen(modifier: Modifier, onEditProfile: () -> Unit) {
         ToggleRow(R.string.transport_ble, R.string.ble_desc, s.bleEnabled) { v -> vm.update { it.copy(bleEnabled = v) } }
         ToggleRow(R.string.transport_wifi_direct, R.string.wifi_direct_desc, s.wifiDirectEnabled) { v -> vm.update { it.copy(wifiDirectEnabled = v) } }
         ToggleRow(R.string.transport_wifi_aware, R.string.wifi_aware_desc, s.wifiAwareEnabled) { v -> vm.update { it.copy(wifiAwareEnabled = v) } }
+
+        SectionHeader(stringResource(R.string.outdoor_tools))
+        app.echostone.ui.features.BatterySaverCard()
+        Text(stringResource(R.string.outdoor_tools_sub) + " ›", color = app.echostone.ui.theme.Cyan, style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onOutdoor).padding(20.dp))
 
         SectionHeader(stringResource(R.string.battery))
         InfoCard {

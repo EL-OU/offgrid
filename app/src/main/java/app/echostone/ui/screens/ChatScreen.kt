@@ -9,6 +9,28 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.runtime.remember
+import app.echostone.data.db.ReactionEntity
+import app.echostone.ui.features.AnnouncementCard
+import app.echostone.ui.features.ChoiceDialog
+import app.echostone.ui.features.CreatePollDialog
+import app.echostone.ui.features.GameCard
+import app.echostone.ui.features.MeetCard
+import app.echostone.ui.features.MessageActionsSheet
+import app.echostone.ui.features.PlusAction
+import app.echostone.ui.features.PlusSheet
+import app.echostone.ui.features.PollCard
+import app.echostone.ui.features.ReactionsRow
+import app.echostone.ui.features.ReplyQuote
+import app.echostone.ui.features.TextInputDialog
+import app.echostone.ui.features.TodoCard
+import app.echostone.ui.features.distanceAndBearing
+import app.echostone.ui.features.formatDistance
+import app.echostone.ui.features.rememberHeading
+import app.echostone.ui.features.rememberMyLocation
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -117,7 +139,7 @@ import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (String) -> Unit) {
+fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (String) -> Unit, onOpenMeet: (String) -> Unit = {}) {
     val vm = appViewModel(key = conversationId) { ChatViewModel(it, conversationId) }
     val context = LocalContext.current
     val messages by vm.messages.collectAsStateWithLifecycle()
@@ -140,6 +162,22 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
     val talking by vm.talking.collectAsStateWithLifecycle()
     var showStickers by rememberSaveable { mutableStateOf(false) }
     val isCampfire = conversationId == "g:" + app.echostone.core.protocol.Campfire.GROUP_ID.hex
+    val reactions by vm.reactions.collectAsStateWithLifecycle()
+    val polls by vm.polls.collectAsStateWithLifecycle()
+    val votes by vm.votes.collectAsStateWithLifecycle()
+    val todos by vm.todos.collectAsStateWithLifecycle()
+    val games by vm.games.collectAsStateWithLifecycle()
+    val meets by vm.meets.collectAsStateWithLifecycle()
+    val reads by vm.reads.collectAsStateWithLifecycle()
+    val convSetting by vm.convSetting.collectAsStateWithLifecycle()
+    val myLoc by rememberMyLocation()
+    val heading by rememberHeading()
+    var selected by remember { mutableStateOf<MessageEntity?>(null) }
+    var replyTo by remember { mutableStateOf<MessageEntity?>(null) }
+    var showPlus by remember { mutableStateOf(false) }
+    var dialog by remember { mutableStateOf<PlusAction?>(null) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val pinned = messages.lastOrNull { it.kind == MessageKind.ANNOUNCEMENT }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         // ---- glass header ----
@@ -187,9 +225,50 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
                 }
             }
         }
+        if (pinned != null) {
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                AnnouncementCard(pinned.text ?: "", reads[pinned.refId] ?: 0, pinned.outgoing, if (pinned.outgoing) null else names[pinned.senderNodeId])
+            }
+        }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
             items(messages, key = { it.id }) { m ->
-                MessageBubble(m, transfers[m.transferId], if (vm.isGroup && !m.outgoing) names[m.senderNodeId] ?: "#${m.senderNodeId.take(8)}" else null)
+                val label = if (vm.isGroup && !m.outgoing) names[m.senderNodeId] ?: "#${m.senderNodeId.take(8)}" else null
+                val align = if (m.outgoing) Alignment.End else Alignment.Start
+                when (m.kind) {
+                    MessageKind.POLL -> polls[m.refId]?.let { p ->
+                        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = align) {
+                            label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Ember) }
+                            PollCard(p, app.echostone.data.FeatureRepository.parseOptions(p.optionsJson), votes[p.pollId].orEmpty(), vm.myId) { vm.vote(p.pollId, it) }
+                        }
+                    }
+                    MessageKind.TODO -> todos[m.refId]?.let { t ->
+                        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = align) {
+                            TodoCard(t, app.echostone.data.FeatureRepository.parseItems(t.itemsJson), { vm.toggleTodo(t.listId, it) }, { vm.addTodo(t.listId, it) })
+                        }
+                    }
+                    MessageKind.GAME -> games[m.refId]?.let { g ->
+                        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = align) {
+                            label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Ember) }
+                            GameCard(g, vm.myId, names, { vm.playCell(g.gameId, it) }, { vm.playRps(g.gameId, it) })
+                        }
+                    }
+                    MessageKind.MEET -> meets[m.refId]?.let { mp ->
+                        val db = myLoc?.let { distanceAndBearing(it, mp.latitude, mp.longitude) }
+                        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = align) {
+                            label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Ember) }
+                            MeetCard(mp, db?.let { formatDistance(it.first) }, db?.let { (it.second - (heading ?: 0f) + 360) % 360 }) { onOpenMeet(mp.id) }
+                        }
+                    }
+                    MessageKind.ANNOUNCEMENT -> Box(Modifier.padding(vertical = 4.dp)) {
+                        AnnouncementCard(m.text ?: "", reads[m.refId] ?: 0, m.outgoing, label)
+                    }
+                    MessageKind.TIMER -> Text(
+                        timerLabel(m.text?.toLongOrNull() ?: 0), style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(8.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                    else -> MessageBubble(m, transfers[m.transferId], label, reactions[m.id].orEmpty(), vm.myId) { selected = m }
+                }
             }
         }
         if (talking) {
@@ -199,10 +278,20 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
             }
         }
         if (showStickers) StickerPicker(onPick = { vm.sendSticker(it); showStickers = false })
+        val secs = convSetting?.disappearSeconds ?: 0
         Text(
-            stringResource(if (isCampfire) R.string.campfire_footer else R.string.e2e_footer), style = MaterialTheme.typography.labelSmall,
+            stringResource(if (isCampfire) R.string.campfire_footer else R.string.e2e_footer) + (if (secs > 0) "  ·  ⏱ " + shortDuration(secs) else ""),
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally).padding(4.dp),
         )
+        replyTo?.let { r ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).glass(RoundedCornerShape(18.dp)).padding(start = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(3.dp).height(30.dp).background(Ember))
+                Text(r.text ?: "📎", maxLines = 1, modifier = Modifier.weight(1f).padding(horizontal = 10.dp), style = MaterialTheme.typography.bodyMedium)
+                IconButton(onClick = { replyTo = null }) { Icon(Icons.Filled.Close, stringResource(R.string.cancel)) }
+            }
+        }
         // ---- floating input pill ----
         Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)
@@ -212,7 +301,7 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
             IconButton(onClick = { showStickers = !showStickers }) {
                 Icon(Icons.Filled.EmojiEmotions, stringResource(R.string.stickers), tint = if (showStickers) Ember else MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(onClick = { picker.launch(arrayOf("*/*")) }) { Icon(Icons.Filled.AttachFile, stringResource(R.string.attach), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            IconButton(onClick = { showPlus = true }) { Icon(Icons.Filled.AddCircle, stringResource(R.string.attach), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             TextField(
                 value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp, max = 140.dp),
                 placeholder = { Text(stringResource(R.string.message_hint)) },
@@ -238,17 +327,66 @@ fun ChatScreen(conversationId: String, onBack: () -> Unit, onOpenContact: (Strin
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Filled.Mic, stringResource(R.string.ptt_hold), tint = Color.White) }
             } else {
-                RoundButton(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), filled = AccentGradient) { vm.sendText(input); input = "" }
+                RoundButton(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), filled = AccentGradient) {
+                    val r = replyTo
+                    if (r != null) vm.reply(input, r) else vm.sendText(input)
+                    input = ""; replyTo = null
+                }
             }
         }
+    }
+
+    selected?.let { m ->
+        MessageActionsSheet(
+            myReaction = reactions[m.id]?.firstOrNull { it.nodeId == vm.myId }?.emoji,
+            canCopy = !m.text.isNullOrBlank() && m.kind == MessageKind.TEXT,
+            onReact = { vm.react(m.id, it); selected = null },
+            onReply = { replyTo = m; selected = null },
+            onCopy = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(m.text ?: "")); selected = null },
+            onDelete = { vm.deleteForMe(m.id); selected = null },
+            onDismiss = { selected = null },
+        )
+    }
+    if (showPlus) PlusSheet(vm.isGroup, onPick = { a -> showPlus = false; if (a == PlusAction.FILE) picker.launch(arrayOf("*/*")) else dialog = a }, onDismiss = { showPlus = false })
+    when (dialog) {
+        PlusAction.POLL -> CreatePollDialog(onCreate = { q, o -> vm.createPoll(q, o); dialog = null }, onDismiss = { dialog = null })
+        PlusAction.TODO -> TextInputDialog(stringResource(R.string.plus_todo), stringResource(R.string.todo_title), stringResource(R.string.create),
+            onConfirm = { vm.createTodo(it); dialog = null }, onDismiss = { dialog = null })
+        PlusAction.GAME -> ChoiceDialog(stringResource(R.string.plus_game), listOf(
+            stringResource(R.string.game_ttt) to { vm.startGame(app.echostone.core.protocol.Games.TIC_TAC_TOE); Unit },
+            stringResource(R.string.game_rps) to { vm.startGame(app.echostone.core.protocol.Games.ROCK_PAPER_SCISSORS); Unit },
+        ), onDismiss = { dialog = null })
+        PlusAction.MEET -> TextInputDialog(stringResource(R.string.plus_meet), stringResource(R.string.meet_label), stringResource(R.string.share),
+            onConfirm = { vm.dropMeet(it); dialog = null }, onDismiss = { dialog = null })
+        PlusAction.LOCATION -> ChoiceDialog(stringResource(R.string.plus_location), listOf(
+            stringResource(R.string.share_15m) to { vm.shareLocation(15); Unit },
+            stringResource(R.string.share_1h) to { vm.shareLocation(60); Unit },
+            stringResource(R.string.share_8h) to { vm.shareLocation(480); Unit },
+            stringResource(R.string.share_stop) to { vm.shareLocation(0); Unit },
+        ), onDismiss = { dialog = null })
+        PlusAction.ANNOUNCE -> TextInputDialog(stringResource(R.string.plus_announce), stringResource(R.string.announcement), stringResource(R.string.send),
+            onConfirm = { vm.announce(it); dialog = null }, onDismiss = { dialog = null }, minLines = 3)
+        PlusAction.TIMER -> ChoiceDialog(stringResource(R.string.plus_timer), listOf(
+            stringResource(R.string.timer_off) to { vm.setDisappearing(0); Unit },
+            stringResource(R.string.timer_1h) to { vm.setDisappearing(3600); Unit },
+            stringResource(R.string.timer_1d) to { vm.setDisappearing(86_400); Unit },
+            stringResource(R.string.timer_1w) to { vm.setDisappearing(604_800); Unit },
+        ), onDismiss = { dialog = null })
+        else -> Unit
     }
 }
 
 @Composable
 private fun StickerPicker(onPick: (String) -> Unit) {
-    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).glass(RoundedCornerShape(28.dp), strong = true)) {
-        LazyVerticalGrid(GridCells.Fixed(4), Modifier.height(250.dp).padding(8.dp)) {
-            gridItems(StickerPack.all, key = { it.id }) { st ->
+    var pack by remember { mutableStateOf(0) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).glass(RoundedCornerShape(28.dp), strong = true).padding(top = 8.dp)) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            app.echostone.ui.components.SegmentedPills(
+                listOf(stringResource(R.string.pack_pebble), stringResource(R.string.pack_office), stringResource(R.string.pack_outdoor)), pack, { pack = it },
+            )
+        }
+        LazyVerticalGrid(GridCells.Fixed(4), Modifier.height(230.dp).padding(8.dp)) {
+            gridItems(StickerPack.all.filter { it.pack == pack }, key = { it.id }) { st ->
                 Column(
                     Modifier.clip(RoundedCornerShape(16.dp)).clickable { onPick(st.id) }.padding(6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -261,8 +399,9 @@ private fun StickerPicker(onPick: (String) -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun MessageBubble(m: MessageEntity, transfer: TransferEntity?, senderLabel: String?) {
+private fun MessageBubble(m: MessageEntity, transfer: TransferEntity?, senderLabel: String?, reactions: List<ReactionEntity>, myId: String, onLongPress: () -> Unit) {
     val context = LocalContext.current
     if (m.kind == MessageKind.SYSTEM) {
         Text(
@@ -276,7 +415,8 @@ private fun MessageBubble(m: MessageEntity, transfer: TransferEntity?, senderLab
     if (m.kind == MessageKind.STICKER) {
         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
             senderLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Ember) }
-            Sticker(m.text ?: "", 132.dp)
+            Box(Modifier.combinedClickable(onClick = {}, onLongClick = onLongPress)) { Sticker(m.text ?: "", 132.dp, animated = true) }
+            ReactionsRow(reactions, myId, mine)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(clockTime(context, m.createdAt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (mine) StatusIcon(m.status)
@@ -295,13 +435,15 @@ private fun MessageBubble(m: MessageEntity, transfer: TransferEntity?, senderLab
         return
     }
     val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = if (mine) 22.dp else 6.dp, bottomEnd = if (mine) 6.dp else 22.dp)
-    Box(Modifier.fillMaxWidth().padding(vertical = 3.dp), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
         Column(
             Modifier.widthIn(max = 290.dp)
+                .clip(shape).combinedClickable(onClick = {}, onLongClick = onLongPress)
                 .then(if (mine) Modifier.clip(shape).background(AccentGradient) else Modifier.glass(shape))
                 .padding(horizontal = 14.dp, vertical = 9.dp),
         ) {
             senderLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Ember) }
+            m.replyPreview?.let { ReplyQuote(it, mine) }
             if (m.kind == MessageKind.FILE) {
                 if (transfer != null) FileContent(transfer) else Text(stringResource(R.string.attachment))
                 m.text?.takeIf { it.isNotBlank() }?.let { Text(it, modifier = Modifier.padding(top = 4.dp)) }
@@ -314,6 +456,7 @@ private fun MessageBubble(m: MessageEntity, transfer: TransferEntity?, senderLab
                 if (mine) StatusIcon(m.status, tint = Color.White.copy(alpha = 0.8f))
             }
         }
+        ReactionsRow(reactions, myId, mine)
     }
 }
 
@@ -381,4 +524,15 @@ fun openFile(context: Context, t: TransferEntity) {
     try { context.startActivity(intent) } catch (e: ActivityNotFoundException) {
         Toast.makeText(context, R.string.no_app_to_open, Toast.LENGTH_SHORT).show()
     }
+}
+
+@Composable
+private fun timerLabel(seconds: Long): String =
+    if (seconds <= 0) stringResource(R.string.timer_set_off) else stringResource(R.string.timer_set, shortDuration(seconds))
+
+private fun shortDuration(s: Long): String = when {
+    s >= 604_800 -> "${s / 604_800}w"
+    s >= 86_400 -> "${s / 86_400}d"
+    s >= 3600 -> "${s / 3600}h"
+    else -> "${s / 60}m"
 }

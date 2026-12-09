@@ -40,6 +40,7 @@ data class NeighborInfo(
     val rttMs: Long?,
     val rssi: Int?,
     val connectedAt: Long,
+    val status: String? = null,
 ) {
     /** Estimated from measured round-trip time and (when known) BLE signal strength. */
     val quality: LinkQuality
@@ -52,7 +53,7 @@ data class NeighborInfo(
         }
 }
 
-data class TopologyNode(val id: NodeId, val name: String?, val hops: Int, val lastSeen: Long, val isNeighbor: Boolean)
+data class TopologyNode(val id: NodeId, val name: String?, val hops: Int, val lastSeen: Long, val isNeighbor: Boolean, val status: String? = null)
 
 data class TopologySnapshot(val self: NodeId, val nodes: List<TopologyNode>, val edges: Set<Pair<NodeId, NodeId>>) {
     companion object { fun empty(self: NodeId) = TopologySnapshot(self, emptyList(), emptySet()) }

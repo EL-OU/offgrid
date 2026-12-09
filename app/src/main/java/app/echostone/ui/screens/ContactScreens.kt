@@ -124,7 +124,7 @@ fun ContactScreen(nodeId: String, onBack: () -> Unit) {
 }
 
 @Composable
-fun AddContactScreen(onBack: () -> Unit, onAdded: (String) -> Unit) {
+fun AddContactScreen(onBack: () -> Unit, onAdded: (String) -> Unit, onScan: () -> Unit = {}) {
     val vm = appViewModel { AddContactViewModel(it) }
     val context = LocalContext.current
     var code by rememberSaveable { mutableStateOf("") }
@@ -132,6 +132,8 @@ fun AddContactScreen(onBack: () -> Unit, onAdded: (String) -> Unit) {
     var error by remember { mutableStateOf(false) }
     BackScaffold(stringResource(R.string.add_contact), onBack) { m ->
         Column(m.fillMaxSize().padding(16.dp)) {
+            app.echostone.ui.components.GradientButton(stringResource(R.string.scan_qr), Modifier.fillMaxWidth(), onClick = onScan)
+            Spacer(Modifier.size(16.dp))
             Text(stringResource(R.string.add_contact_help), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.size(16.dp))
             OutlinedTextField(code, { code = it; error = false }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.contact_code)) },

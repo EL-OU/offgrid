@@ -125,11 +125,24 @@ class Notifier(private val context: Context) {
         runCatching { nm.notify(ID_CALL, n) }
     }
 
+    fun showCheckInReminder(minutesLeft: Int) {
+        if (!canPost()) return
+        val n = NotificationCompat.Builder(context, CH_MESSAGES)
+            .setSmallIcon(R.drawable.ic_stat_mesh)
+            .setContentTitle(context.getString(R.string.checkin_reminder_title))
+            .setContentText(context.getString(R.string.checkin_reminder_text, minutesLeft))
+            .setOnlyAlertOnce(true).setAutoCancel(true)
+            .setContentIntent(openApp("checkin", 11))
+            .build()
+        runCatching { nm.notify(ID_CHECKIN, n) }
+    }
+
     fun cancelIncomingCall() = nm.cancel(ID_CALL)
 
     companion object {
         const val CH_CALLS = "calls"
         const val ID_CALL = 1003
+        const val ID_CHECKIN = 1004
         const val CH_SERVICE = "mesh_service"
         const val CH_MESSAGES = "messages"
         const val CH_SOS = "sos_alerts"

@@ -116,3 +116,52 @@ interface SosDao {
     @Query("SELECT COUNT(*) FROM sos WHERE dismissed = 0 AND outgoing = 0") fun observeActiveCount(): Flow<Int>
     @Query("UPDATE sos SET dismissed = 1 WHERE packetId = :id") suspend fun dismiss(id: String)
 }
+
+@Dao
+interface FeatureDao {
+    // reactions
+    @Upsert suspend fun react(r: ReactionEntity)
+    @Query("DELETE FROM reactions WHERE messageId = :mid AND nodeId = :nid") suspend fun unreact(mid: String, nid: String)
+    @Query("SELECT * FROM reactions WHERE messageId IN (SELECT id FROM messages WHERE conversationId = :cid)") fun observeReactions(cid: String): Flow<List<ReactionEntity>>
+    @Query("DELETE FROM messages WHERE id = :id") suspend fun deleteMessage(id: String)
+
+    // polls
+    @Upsert suspend fun upsertPoll(p: PollEntity)
+    @Upsert suspend fun vote(v: VoteEntity)
+    @Query("SELECT * FROM polls WHERE conversationId = :cid") fun observePolls(cid: String): Flow<List<PollEntity>>
+    @Query("SELECT * FROM votes WHERE pollId IN (SELECT pollId FROM polls WHERE conversationId = :cid)") fun observeVotes(cid: String): Flow<List<VoteEntity>>
+
+    // todos
+    @Upsert suspend fun upsertTodo(t: TodoEntity)
+    @Query("SELECT * FROM todos WHERE listId = :id") suspend fun todo(id: String): TodoEntity?
+    @Query("SELECT * FROM todos WHERE conversationId = :cid") fun observeTodos(cid: String): Flow<List<TodoEntity>>
+
+    // games
+    @Upsert suspend fun upsertGame(g: GameEntity)
+    @Query("SELECT * FROM games WHERE gameId = :id") suspend fun game(id: String): GameEntity?
+    @Query("SELECT * FROM games WHERE conversationId = :cid") fun observeGames(cid: String): Flow<List<GameEntity>>
+
+    // meet points & locations
+    @Upsert suspend fun upsertMeet(m: MeetPointEntity)
+    @Query("SELECT * FROM meet_points WHERE conversationId = :cid") fun observeMeets(cid: String): Flow<List<MeetPointEntity>>
+    @Query("SELECT * FROM meet_points WHERE id = :id") fun observeMeet(id: String): Flow<MeetPointEntity?>
+    @Query("SELECT * FROM meet_points ORDER BY createdAt DESC LIMIT 20") fun observeAllMeets(): Flow<List<MeetPointEntity>>
+    @Upsert suspend fun upsertLocation(l: LocationEntity)
+    @Query("SELECT * FROM locations WHERE at > :since ORDER BY at DESC") fun observeLocations(since: Long): Flow<List<LocationEntity>>
+
+    // announcements
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun markRead(r: AnnouncementReadEntity)
+    @Query("SELECT * FROM announcement_reads WHERE announcementId IN (SELECT refId FROM messages WHERE conversationId = :cid AND kind = 9)")
+    fun observeReads(cid: String): Flow<List<AnnouncementReadEntity>>
+
+    // per-conversation settings
+    @Upsert suspend fun upsertSetting(s: ConversationSettingEntity)
+    @Query("SELECT * FROM conv_settings WHERE conversationId = :cid") suspend fun setting(cid: String): ConversationSettingEntity?
+    @Query("SELECT * FROM conv_settings WHERE conversationId = :cid") fun observeSetting(cid: String): Flow<ConversationSettingEntity?>
+    @Query("SELECT * FROM conv_settings WHERE shareLocationUntil > :now") suspend fun activeLocationShares(now: Long): List<ConversationSettingEntity>
+    @Query(
+        """DELETE FROM messages WHERE EXISTS (SELECT 1 FROM conv_settings s WHERE s.conversationId = messages.conversationId
+           AND s.disappearSeconds > 0 AND messages.kind != 10 AND messages.createdAt < :now - s.disappearSeconds * 1000)""",
+    )
+    suspend fun purgeDisappeared(now: Long): Int
+}

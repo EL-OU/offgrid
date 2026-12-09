@@ -70,6 +70,7 @@ class RoomIdentityDirectory(private val dao: ContactDao) : IdentityDirectory {
                 lastSeen = node.lastSeen, hops = node.hops,
                 neighborsCsv = if (node.neighbors.isEmpty()) old?.neighborsCsv ?: "" else node.neighbors.joinToString(",") { it.hex },
                 createdAt = old?.createdAt ?: System.currentTimeMillis(),
+                status = node.status ?: old?.status,
             ),
         )
     }

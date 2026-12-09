@@ -62,6 +62,8 @@ class MeshNode(
 
     @Volatile var displayName: String? = null
     @Volatile var anonymous: Boolean = false
+    /** Short mood shown to people nearby ("At camp", "In a meeting"). */
+    @Volatile var status: String? = null
     @Volatile var capabilities: Int = Capabilities.RELAY
     /** When false this device does not carry other people's traffic (SOS is always relayed). */
     @Volatile var relayEnabled: Boolean = true
@@ -217,7 +219,8 @@ class MeshNode(
 
     suspend fun announce() {
         val neighborIds = if (anonymous) emptyList() else peers.map { it.nodeId }.distinct().take(Announce.MAX_NEIGHBORS)
-        val ann = Announce(identity.public, if (anonymous) null else displayName?.take(Announce.MAX_NAME), neighborIds, capabilities)
+        val ann = Announce(identity.public, if (anonymous) null else displayName?.take(Announce.MAX_NAME), neighborIds, capabilities,
+            if (anonymous) null else status?.take(Announce.MAX_STATUS))
         val packet = Packet.create(
             identity, PacketType.ANNOUNCE, NodeId.BROADCAST, ann.encode(),
             ttl = if (anonymous) 1 else config.announceTtl, lifetimeMs = config.announceLifetimeMs, now = clock(),
@@ -297,7 +300,7 @@ class MeshNode(
         if (!ann.identity.signPub.contentEquals(p.srcKey) || !ann.identity.isValid()) { reject(p.idHex, "announce identity mismatch"); return false }
         if (ann.identity.nodeId == nodeId) return false
         val old = directory.get(ann.identity.nodeId)
-        val node = KnownNode(ann.identity, ann.displayName, clock(), ann.neighbors, p.hops + 1, old?.blocked ?: false)
+        val node = KnownNode(ann.identity, ann.displayName, clock(), ann.neighbors, p.hops + 1, old?.blocked ?: false, ann.status)
         directory.upsert(node)
         remote[node.nodeId] = node
         updateTopology()
@@ -481,6 +484,7 @@ class MeshNode(
             first.nodeId, first.identity, remote[first.nodeId]?.displayName ?: first.cachedName,
             links.map { it.transport }.toSet(), links.mapNotNull { it.rttMs }.minOrNull(),
             links.mapNotNull { it.channel.link.rssi }.maxOrNull(), links.minOf { it.connectedAt },
+            remote[first.nodeId]?.status,
         )
     }
 
@@ -499,7 +503,8 @@ class MeshNode(
             edge(nodeId, n)
         }
         for ((id, k) in remote) {
-            if (id !in nodes) nodes[id] = TopologyNode(id, k.displayName, k.hops, k.lastSeen, false)
+            if (id !in nodes) nodes[id] = TopologyNode(id, k.displayName, k.hops, k.lastSeen, false, k.status)
+            else nodes[id] = nodes[id]!!.copy(status = k.status)
             k.neighbors.forEach { edge(id, it) }
         }
         _topology.value = TopologySnapshot(nodeId, nodes.values.toList(), edges)

@@ -81,6 +81,9 @@ class ChatRepository(
 
     val myNodeId: NodeId get() = identity.nodeId
 
+    /** Team & outdoor features (reactions, polls, to-dos, games, meet-ups, …). */
+    val features = FeatureRepository(context, db, mesh, identity, settings, notifier, scope) { cid, c -> sendContent(cid, c) }
+
     /** The public Campfire channel always exists, for everyone nearby. */
     suspend fun ensureCampfire() {
         if (db.groups().get(Campfire.GROUP_ID.hex) == null) {
@@ -93,6 +96,7 @@ class ChatRepository(
     fun start() {
         if (job != null) return
         scope.launch(Dispatchers.IO) { ensureCampfire() }
+        features.start()
         job = scope.launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
             mesh.events.collect { e -> runCatching { handle(e) } }
         }
@@ -378,7 +382,22 @@ class ChatRepository(
                 db.messages().insert(MessageEntity("sys-$packetId", gcid, sender.hex, false, MessageKind.SYSTEM, "group_invited", null, MessageStatus.RECEIVED, createdAt))
                 notifier.showMessage(gcid, content.name, null)
             }
+            else -> {
+                val visible = features.onContent(cid, sender, senderName, packetId, content, createdAt, hops, activeConversation == cid)
+                if (visible && activeConversation != cid) notifier.showMessage(cid, senderName, previewFor(content))
+            }
         }
+    }
+
+    private fun previewFor(c: Content): String = when (c) {
+        is Content.Reply -> c.text
+        is Content.Poll -> "📊 " + c.question
+        is Content.TodoState -> "✅ " + c.title
+        is Content.GameMove -> "🎮 Game invite"
+        is Content.MeetPoint -> "📍 " + c.label
+        is Content.Announcement -> "📢 " + c.text
+        is Content.DisappearTimer -> "⏱ Disappearing messages changed"
+        else -> "New message"
     }
 
     private suspend fun onFileOffer(cid: String, sender: NodeId, packetId: String, offer: Content.FileOffer, createdAt: Long, hops: Int, senderName: String) =
