@@ -9,14 +9,16 @@ plugins {
 
 android {
     namespace = "app.echostone"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.echostone"
         minSdk = 29          // Android 10: BLE L2CAP CoC + Wi-Fi Aware data path APIs
-        targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        targetSdk = 36
+        // Play needs an ever-increasing versionCode: CI uses its run number.
+        val run = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
+        versionCode = 1000 + run
+        versionName = "1.1.$run"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -39,7 +41,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfigs.findByName("release")?.let { signingConfig = it }
+            // Real key from keystore.properties; or, for CI smoke tests only (-PsmokeSigning), the debug key.
+            signingConfig = signingConfigs.findByName("release")
+                ?: if (project.hasProperty("smokeSigning")) signingConfigs.getByName("debug") else null
         }
         debug {
             applicationIdSuffix = ".debug"
@@ -55,6 +59,8 @@ android {
     buildFeatures { compose = true }
 
     packaging {
+        // Keep native libs uncompressed & page-aligned (required for 16 KB page-size devices).
+        jniLibs { useLegacyPackaging = false }
         resources {
             excludes += setOf(
                 "META-INF/versions/9/OSGI-INF/MANIFEST.MF",

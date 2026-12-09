@@ -169,8 +169,9 @@ private fun ToggleRow(title: Int, desc: Int, checked: Boolean, onChange: (Boolea
 
 @SuppressLint("BatteryLife")
 private fun requestIgnoreBattery(context: android.content.Context) {
-    val i = Intent(AndroidSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
-    runCatching { context.startActivity(i) }.onFailure { runCatching { context.startActivity(Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } }
+    // Opens the system list where the user can exempt Echo Stone (no restricted permission needed).
+    runCatching { context.startActivity(Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+        .onFailure { runCatching { context.startActivity(Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) } }
 }
 
 private fun currentLanguage(context: android.content.Context): String =

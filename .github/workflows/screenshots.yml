@@ -18,11 +18,11 @@ jobs:
           java-version: 17
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build app + test APKs
-        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Build app + test APKs (+ minified release signed with the debug key, for smoke testing only)
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease -PsmokeSigning
 
       - name: Enable KVM
         run: |
@@ -45,6 +45,17 @@ jobs:
             adb install -r -g app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb shell am instrument -w -e class app.echostone.ScreenshotTour app.echostone.debug.test/androidx.test.runner.AndroidJUnitRunner || true
             mkdir -p screens && adb pull /sdcard/Android/data/app.echostone.debug/files/screens/. screens/ || true
+            adb install -r -g app/build/outputs/apk/release/app-release.apk
+            adb logcat -c
+            adb shell am start -n app.echostone/.ui.MainActivity
+            sleep 6; python3 scripts/tap_text.py "Get started" || true
+            sleep 3; python3 scripts/tap_text.py "Later" || true
+            sleep 3; adb shell input text Sam; sleep 1; adb shell input keyevent 111; sleep 1; python3 scripts/tap_text.py "Start" || true
+            sleep 10; python3 scripts/tap_text.py "Campfire" || true
+            sleep 4; adb exec-out screencap -p > screens/R1_release_smoke.png
+            python3 scripts/tap_text.py "Settings" || true; sleep 4; adb exec-out screencap -p > screens/R2_release_settings.png
+            adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime" -A 25 > screens/R0_release_crashes.txt || true
+            if grep -q "app.echostone" screens/R0_release_crashes.txt; then echo "RELEASE BUILD CRASHED"; cat screens/R0_release_crashes.txt; else echo "release smoke test: no crashes" > screens/R0_release_ok.txt; fi
             ls -la screens
 
       - uses: actions/upload-artifact@v4

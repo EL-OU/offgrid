@@ -22,7 +22,7 @@ jobs:
 
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -35,6 +35,9 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk EchoStone-${{ github.run_number }}-debug.apk
 
+      - name: 16 KB page-size check (debug APK)
+        run: python3 scripts/check_16kb.py EchoStone-${{ github.run_number }}-debug.apk
+
       - name: Signed release APK (only if signing secrets are configured)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -45,8 +48,11 @@ jobs:
           if [ -z "$KEYSTORE_BASE64" ]; then echo "No signing secrets set - skipping release build"; exit 0; fi
           echo "$KEYSTORE_BASE64" | base64 -d > $RUNNER_TEMP/release.jks
           printf "storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n" "$RUNNER_TEMP/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
-          ./gradlew --no-daemon :app:assembleRelease
+          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
           cp app/build/outputs/apk/release/app-release.apk EchoStone-${{ github.run_number }}-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab EchoStone-${{ github.run_number }}-release.aab
+          python3 scripts/check_16kb.py EchoStone-${{ github.run_number }}-release.apk
+          python3 scripts/check_16kb.py EchoStone-${{ github.run_number }}-release.aab
 
       - uses: actions/upload-artifact@v4
         with:
@@ -61,5 +67,7 @@ jobs:
           body: |
             Debug APK built from ${{ github.sha }}.
             Install: download the .apk on your phone, open it, allow "Install unknown apps".
-          files: EchoStone-*.apk
+          files: |
+            EchoStone-*.apk
+            EchoStone-*.aab
           prerelease: true
