@@ -137,7 +137,7 @@
     <string name="play">Lire</string>
     <string name="presence_direct">Connecté directement</string>
     <string name="presence_hops">Joignable · %1$d sauts</string>
-    <string name="presence_offline">Hors de portée · les messages attendront</string>
+    <string name="presence_offline">Hors de portée · messages en attente</string>
     <string name="privacy">Confidentialité</string>
     <string name="profile">Profil</string>
     <string name="profile_edit_title">Modifier le profil</string>

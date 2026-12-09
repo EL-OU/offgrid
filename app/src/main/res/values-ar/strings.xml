@@ -137,7 +137,7 @@
     <string name="play">تشغيل</string>
     <string name="presence_direct">متصل مباشرةً</string>
     <string name="presence_hops">يمكن الوصول · %1$d قفزات</string>
-    <string name="presence_offline">خارج النطاق · ستنتظر الرسائل</string>
+    <string name="presence_offline">خارج النطاق · الرسائل تنتظر</string>
     <string name="privacy">الخصوصية</string>
     <string name="profile">الملف الشخصي</string>
     <string name="profile_edit_title">تعديل الملف الشخصي</string>

@@ -141,7 +141,7 @@
     <string name="play">Play</string>
     <string name="presence_direct">Connected directly</string>
     <string name="presence_hops">Reachable · %1$d hops</string>
-    <string name="presence_offline">Not in range · messages will wait</string>
+    <string name="presence_offline">Out of range · messages wait</string>
     <string name="privacy">Privacy</string>
     <string name="profile">Profile</string>
     <string name="profile_edit_title">Edit profile</string>
