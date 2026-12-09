@@ -54,8 +54,8 @@ jobs:
             sleep 10; python3 scripts/tap_text.py "Campfire" || true
             sleep 4; adb exec-out screencap -p > screens/R1_release_smoke.png
             python3 scripts/tap_text.py "Settings" || true; sleep 4; adb exec-out screencap -p > screens/R2_release_settings.png
-            adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime" -A 25 > screens/R0_release_crashes.txt || true
-            if grep -q "app.echostone" screens/R0_release_crashes.txt; then echo "RELEASE BUILD CRASHED"; cat screens/R0_release_crashes.txt; else echo "release smoke test: no crashes" > screens/R0_release_ok.txt; fi
+            adb logcat -d -b crash > screens/R0_release_crashes.txt || true
+            if grep -qE "Process: app\.echostone(,|$| )" screens/R0_release_crashes.txt; then echo "RELEASE BUILD CRASHED"; cat screens/R0_release_crashes.txt; exit 1; else echo "release smoke test: no crashes" > screens/R0_release_ok.txt; fi
             ls -la screens
 
       - uses: actions/upload-artifact@v4
